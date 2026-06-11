@@ -36,11 +36,11 @@ export default async function WeekPage({ params }: PageProps) {
 
   if (isNaN(month) || isNaN(week) || month <= 0 || week <= 0) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-6 bg-slate-900/40 border border-slate-800 rounded-2xl">
+      <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-6 rounded-2xl" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)' }}>
         <span className="text-3xl">⚠️</span>
-        <h2 className="text-xl font-bold text-white mt-4">Invalid Parameters</h2>
-        <p className="text-sm text-slate-400 mt-2">The requested month or week parameter is not a valid number.</p>
-        <Link href="/roadmap" className="mt-6 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition-colors">
+        <h2 className="text-xl font-bold mt-4" style={{ color: 'var(--text-primary)' }}>Invalid Parameters</h2>
+        <p className="text-sm mt-2" style={{ color: 'var(--text-secondary)' }}>The requested month or week parameter is not a valid number.</p>
+        <Link href="/roadmap" className="mt-6 px-4 py-2 text-sm font-medium rounded-lg transition-colors" style={{ background: 'var(--primary)', color: 'var(--text-on-accent)' }}>
           Back to Roadmap
         </Link>
       </div>
@@ -102,11 +102,11 @@ export default async function WeekPage({ params }: PageProps) {
 
   if (errorMsg) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-6 bg-slate-900/40 border border-slate-800 rounded-2xl">
+      <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-6 rounded-2xl" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)' }}>
         <span className="text-3xl">❌</span>
-        <h2 className="text-xl font-bold text-white mt-4">Something went wrong</h2>
-        <p className="text-sm text-red-400 mt-2">{errorMsg}</p>
-        <Link href="/roadmap" className="mt-6 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors">
+        <h2 className="text-xl font-bold mt-4" style={{ color: 'var(--text-primary)' }}>Something went wrong</h2>
+        <p className="text-sm mt-2" style={{ color: 'var(--danger)' }}>{errorMsg}</p>
+        <Link href="/roadmap" className="mt-6 px-4 py-2 text-sm font-medium rounded-lg transition-colors" style={{ background: 'var(--bg-inset)', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }}>
           Back to Roadmap
         </Link>
       </div>
@@ -115,11 +115,11 @@ export default async function WeekPage({ params }: PageProps) {
 
   if (!data || !data.days || data.days.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-6 bg-slate-900/40 border border-slate-800 rounded-2xl">
+      <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-6 rounded-2xl" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)' }}>
         <span className="text-3xl">📭</span>
-        <h2 className="text-xl font-bold text-white mt-4">No tasks found</h2>
-        <p className="text-sm text-slate-400 mt-2">There is no practice curriculum scheduled for Month {month} Week {week}.</p>
-        <Link href="/roadmap" className="mt-6 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium rounded-lg transition-colors">
+        <h2 className="text-xl font-bold mt-4" style={{ color: 'var(--text-primary)' }}>No tasks found</h2>
+        <p className="text-sm mt-2" style={{ color: 'var(--text-secondary)' }}>There is no practice curriculum scheduled for Month {month} Week {week}.</p>
+        <Link href="/roadmap" className="mt-6 px-4 py-2 text-sm font-medium rounded-lg transition-colors" style={{ background: 'var(--bg-inset)', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }}>
           Back to Roadmap
         </Link>
       </div>
@@ -132,7 +132,8 @@ export default async function WeekPage({ params }: PageProps) {
       <div className="flex items-center justify-between">
         <Link
           href="/roadmap"
-          className="text-xs font-semibold text-slate-400 hover:text-indigo-400 transition-colors flex items-center gap-1.5"
+          className="text-xs font-semibold transition-colors flex items-center gap-1.5"
+          style={{ color: 'var(--text-muted)' }}
         >
           <span>←</span> Back to Roadmap List
         </Link>
@@ -142,14 +143,16 @@ export default async function WeekPage({ params }: PageProps) {
           {prevWeek ? (
             <Link
               href={`/roadmap/${prevWeek.month}/${prevWeek.week}`}
-              className="text-xs font-semibold bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 px-3.5 py-2 rounded-lg transition-colors"
+              className="text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors"
+              style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}
             >
               ← Previous Week
             </Link>
           ) : (
             <button
               disabled
-              className="text-xs font-semibold bg-slate-900/20 border border-slate-800/40 text-slate-600 px-3.5 py-2 rounded-lg cursor-not-allowed"
+              className="text-xs font-semibold px-3.5 py-2 rounded-lg cursor-not-allowed"
+              style={{ background: 'var(--bg-inset)', border: '1px solid var(--border-subtle)', color: 'var(--text-muted)', opacity: 0.5 }}
             >
               ← Previous Week
             </button>
@@ -158,14 +161,16 @@ export default async function WeekPage({ params }: PageProps) {
           {nextWeek ? (
             <Link
               href={`/roadmap/${nextWeek.month}/${nextWeek.week}`}
-              className="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-lg transition-colors"
+              className="text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors"
+              style={{ background: 'var(--primary)', color: 'var(--text-on-accent)' }}
             >
               Next Week →
             </Link>
           ) : (
             <button
               disabled
-              className="text-xs font-semibold bg-slate-900/20 border border-slate-800/40 text-slate-600 px-3.5 py-2 rounded-lg cursor-not-allowed"
+              className="text-xs font-semibold px-3.5 py-2 rounded-lg cursor-not-allowed"
+              style={{ background: 'var(--bg-inset)', border: '1px solid var(--border-subtle)', color: 'var(--text-muted)', opacity: 0.5 }}
             >
               Next Week →
             </button>
@@ -185,7 +190,7 @@ export default async function WeekPage({ params }: PageProps) {
 
       {/* Daily Practice Checklist */}
       <div className="space-y-4">
-        <h2 className="text-xl font-bold text-white flex items-center gap-2">
+        <h2 className="text-xl font-bold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
           📅 Weekly Schedule
         </h2>
         <WeekPracticeCurriculum days={data.days} initialProgressMap={initialProgressMap} />

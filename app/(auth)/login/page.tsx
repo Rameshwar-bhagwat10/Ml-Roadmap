@@ -29,29 +29,29 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-xl p-8 shadow-xl max-w-md w-full">
+    <div className="rounded-2xl p-8 max-w-md w-full" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-xl)' }}>
       <div className="text-center mb-6">
-        <h1 className="text-2xl font-bold text-white mb-2">AI Learning Tracker</h1>
-        <p className="text-sm text-slate-400">
+        <h1 className="text-2xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>AI Learning Tracker</h1>
+        <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
           Sign in to track your learning progress
         </p>
       </div>
 
       {error && (
-        <div className="mb-4 p-3 bg-red-950/50 border border-red-800/30 rounded-lg text-xs text-red-400">
+        <div className="mb-4 p-3 rounded-lg text-xs flex items-center gap-2" style={{ background: 'var(--danger-bg)', border: '1px solid rgba(220, 38, 38, 0.15)', color: 'var(--danger)' }}>
           ⚠️ {error}
         </div>
       )}
 
       {success && (
-        <div className="mb-4 p-3 bg-emerald-950/50 border border-emerald-800/30 rounded-lg text-xs text-emerald-400">
+        <div className="mb-4 p-3 rounded-lg text-xs flex items-center gap-2" style={{ background: 'var(--success-bg)', border: '1px solid rgba(5, 150, 105, 0.15)', color: 'var(--success)' }}>
           ✓ {success}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+          <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>
             Email Address
           </label>
           <input
@@ -59,12 +59,15 @@ export default function LoginPage() {
             name="email"
             required
             placeholder="you@example.com"
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors"
+            className="w-full rounded-lg px-4 py-3 text-sm transition-all duration-200"
+            style={{ background: 'var(--bg-inset)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', outline: 'none' }}
+            onFocus={(e) => { e.target.style.borderColor = 'var(--primary)'; e.target.style.boxShadow = '0 0 0 3px rgba(79, 70, 229, 0.1)'; }}
+            onBlur={(e) => { e.target.style.borderColor = 'var(--border-color)'; e.target.style.boxShadow = 'none'; }}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+          <label className="block text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>
             Password
           </label>
           <input
@@ -72,17 +75,21 @@ export default function LoginPage() {
             name="password"
             required
             placeholder="••••••••"
-            className="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-3 text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition-colors"
+            className="w-full rounded-lg px-4 py-3 text-sm transition-all duration-200"
+            style={{ background: 'var(--bg-inset)', border: '1px solid var(--border-color)', color: 'var(--text-primary)', outline: 'none' }}
+            onFocus={(e) => { e.target.style.borderColor = 'var(--primary)'; e.target.style.boxShadow = '0 0 0 3px rgba(79, 70, 229, 0.1)'; }}
+            onBlur={(e) => { e.target.style.borderColor = 'var(--border-color)'; e.target.style.boxShadow = 'none'; }}
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-4 rounded-lg transition-colors duration-150 disabled:opacity-50 flex items-center justify-center gap-2"
+          className="w-full font-semibold py-3 px-4 rounded-lg transition-all duration-200 disabled:opacity-50 flex items-center justify-center gap-2"
+          style={{ background: 'var(--primary)', color: 'var(--text-on-accent)', boxShadow: 'var(--shadow-md)' }}
         >
           {loading && (
-            <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+            <svg className="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24" style={{ color: 'var(--text-on-accent)' }}>
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
             </svg>
@@ -93,4 +100,3 @@ export default function LoginPage() {
     </div>
   );
 }
-

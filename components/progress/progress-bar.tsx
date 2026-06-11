@@ -26,7 +26,7 @@ export function ProgressBar({
       <div style={{ 
         width: '100%', 
         height: `${height}px`, 
-        background: 'rgba(255, 255, 255, 0.05)', 
+        background: 'var(--bg-inset)', 
         borderRadius: `${height / 2}px`, 
         overflow: 'hidden' 
       }}>

@@ -26,7 +26,7 @@ export function Input({
   };
 
   const inputStyle: React.CSSProperties = {
-    background: 'rgba(255, 255, 255, 0.03)',
+    background: 'var(--bg-inset)',
     border: '1px solid var(--border-color)',
     borderRadius: 'var(--border-radius)',
     padding: '12px 16px',

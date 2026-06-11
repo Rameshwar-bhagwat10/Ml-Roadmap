@@ -16,16 +16,16 @@ interface DayCardProps {
 
 export function DayCard({ day, tasks, progressMap, toggleTask, disabled = false }: DayCardProps) {
   return (
-    <div className="bg-slate-900/40 backdrop-blur-sm border border-slate-800 rounded-xl p-5 hover:border-slate-700/60 transition-all shadow-md flex flex-col gap-4">
+    <div className="rounded-xl p-5 transition-all flex flex-col gap-4" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-xs)' }}>
       {/* Day Header */}
-      <div className="flex items-center justify-between border-b border-slate-850 pb-3">
-        <h3 className="text-base font-bold text-white flex items-center gap-2">
-          <span className="bg-indigo-600/15 text-indigo-400 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold border border-indigo-500/20">
+      <div className="flex items-center justify-between pb-3" style={{ borderBottom: '1px solid var(--border-color)' }}>
+        <h3 className="text-base font-bold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+          <span className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold" style={{ background: 'var(--primary-light)', color: 'var(--primary)', border: '1px solid rgba(79, 70, 229, 0.15)' }}>
             D{day}
           </span>
           Day {day}
         </h3>
-        <span className="text-[10px] uppercase font-bold tracking-widest text-slate-500 bg-slate-950/40 border border-slate-800 px-2 py-0.5 rounded">
+        <span className="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded" style={{ color: 'var(--text-muted)', background: 'var(--bg-inset)', border: '1px solid var(--border-subtle)' }}>
           {tasks.length} {tasks.length === 1 ? 'Task' : 'Tasks'}
         </span>
       </div>
@@ -44,7 +44,7 @@ export function DayCard({ day, tasks, progressMap, toggleTask, disabled = false 
             />
           ))
         ) : (
-          <div className="text-xs text-slate-500 italic p-4 text-center border border-dashed border-slate-800 rounded-lg">
+          <div className="text-xs italic p-4 text-center rounded-lg" style={{ color: 'var(--text-muted)', border: '1px dashed var(--border-color)' }}>
             No practice scheduled for today.
           </div>
         )}
@@ -52,4 +52,3 @@ export function DayCard({ day, tasks, progressMap, toggleTask, disabled = false 
     </div>
   );
 }
-

@@ -25,9 +25,9 @@ export default async function ProgressPage() {
 
   // Load personal metrics if logged in and not admin
   let ownCompletion = null;
-  let ownDetailedBreakdown = [];
-  let currentFocusModule = null;
-  let myRank = null;
+  let ownDetailedBreakdown: any[] = [];
+  let currentFocusModule: any = null;
+  let myRank: number | null = null;
   let activeFocusLink = '/roadmap';
 
   if (user && !isAdmin) {
@@ -70,27 +70,27 @@ export default async function ProgressPage() {
   const renderRankBadge = (rank: number) => {
     if (rank === 1) {
       return (
-        <span className="flex items-center justify-center bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 text-xs font-black w-7 h-7 rounded-lg shadow-[0_0_8px_rgba(245,158,11,0.25)] border border-yellow-350">
+        <span className="flex items-center justify-center text-xs font-black w-7 h-7 rounded-lg" style={{ background: 'linear-gradient(135deg, #f59e0b, #eab308)', color: '#1e293b', boxShadow: '0 2px 8px rgba(245, 158, 11, 0.25)', border: '1px solid #fbbf24' }}>
           1
         </span>
       );
     }
     if (rank === 2) {
       return (
-        <span className="flex items-center justify-center bg-gradient-to-r from-slate-400 to-slate-200 text-slate-950 text-xs font-black w-7 h-7 rounded-lg shadow-[0_0_8px_rgba(203,213,225,0.2)] border border-slate-300">
+        <span className="flex items-center justify-center text-xs font-black w-7 h-7 rounded-lg" style={{ background: 'linear-gradient(135deg, #94a3b8, #cbd5e1)', color: '#1e293b', boxShadow: '0 2px 8px rgba(148, 163, 184, 0.2)', border: '1px solid #cbd5e1' }}>
           2
         </span>
       );
     }
     if (rank === 3) {
       return (
-        <span className="flex items-center justify-center bg-gradient-to-r from-amber-700 to-amber-500 text-slate-950 text-xs font-black w-7 h-7 rounded-lg shadow-[0_0_8px_rgba(180,83,9,0.2)] border border-amber-600">
+        <span className="flex items-center justify-center text-xs font-black w-7 h-7 rounded-lg" style={{ background: 'linear-gradient(135deg, #d97706, #f59e0b)', color: '#1e293b', boxShadow: '0 2px 8px rgba(217, 119, 6, 0.2)', border: '1px solid #d97706' }}>
           3
         </span>
       );
     }
     return (
-      <span className="flex items-center justify-center bg-slate-950 border border-slate-800 text-slate-500 text-xs font-extrabold w-7 h-7 rounded-lg">
+      <span className="flex items-center justify-center text-xs font-extrabold w-7 h-7 rounded-lg" style={{ background: 'var(--bg-inset)', border: '1px solid var(--border-color)', color: 'var(--text-muted)' }}>
         {rank}
       </span>
     );
@@ -108,7 +108,7 @@ export default async function ProgressPage() {
 
       {/* Admin Information Mode */}
       {isAdmin && (
-        <Card glass style={{ border: '1px dashed rgba(99, 102, 241, 0.4)', background: 'rgba(99, 102, 241, 0.04)', gap: '0.25rem' }}>
+        <Card glass style={{ border: '1px dashed rgba(79, 70, 229, 0.3)', background: 'rgba(79, 70, 229, 0.03)', gap: '0.25rem' }}>
           <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--primary)' }} className="flex items-center gap-2">
             🛡️ Admin Overview Console
           </h3>
@@ -120,11 +120,11 @@ export default async function ProgressPage() {
 
       {/* Personal Progress Panel (Authenticated Cohort Members Only) */}
       {ownCompletion && (
-        <Card glass style={{ border: '1px solid rgba(99, 102, 241, 0.2)', padding: '1.75rem', display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '2rem', justifyContent: 'space-between', background: 'linear-gradient(135deg, rgba(15, 23, 42, 0.2) 0%, rgba(99, 102, 241, 0.05) 100%)' }}>
+        <Card glass style={{ padding: '1.75rem', display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: '2rem', justifyContent: 'space-between', background: 'linear-gradient(135deg, rgba(79, 70, 229, 0.03) 0%, rgba(139, 92, 246, 0.02) 100%)', border: '1px solid rgba(79, 70, 229, 0.12)' }}>
           <div className="flex items-center gap-6 flex-col sm:flex-row text-center sm:text-left">
             {/* SVG Circular Progress Gauge */}
             <div className="relative flex items-center justify-center">
-              <svg className="w-24 h-24 transform -rotate-90 filter drop-shadow-[0_0_8px_rgba(99,102,241,0.25)]">
+              <svg className="w-24 h-24 transform -rotate-90" style={{ filter: 'drop-shadow(0 2px 8px rgba(79, 70, 229, 0.15))' }}>
                 <defs>
                   <linearGradient id="personalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#6366f1" />
@@ -135,7 +135,7 @@ export default async function ProgressPage() {
                   cx="48"
                   cy="48"
                   r="38"
-                  stroke="rgba(255,255,255,0.03)"
+                  stroke="#e5e7eb"
                   strokeWidth="6"
                   fill="transparent"
                 />
@@ -153,39 +153,39 @@ export default async function ProgressPage() {
                 />
               </svg>
               <div className="absolute flex flex-col items-center justify-center">
-                <span className="text-xl font-black text-white leading-none">{ownCompletion.percentage}%</span>
-                <span className="text-[8px] uppercase font-bold text-indigo-400 tracking-widest mt-1">done</span>
+                <span className="text-xl font-black leading-none" style={{ color: 'var(--text-primary)' }}>{ownCompletion.percentage}%</span>
+                <span className="text-[8px] uppercase font-bold tracking-widest mt-1" style={{ color: 'var(--primary)' }}>done</span>
               </div>
             </div>
 
             <div className="space-y-1">
-              <span className="text-[10px] uppercase font-extrabold tracking-widest text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-md">
+              <span className="text-[10px] uppercase font-extrabold tracking-widest px-2 py-0.5 rounded-md" style={{ color: 'var(--primary)', background: 'var(--primary-light)', border: '1px solid rgba(79, 70, 229, 0.12)' }}>
                 Personal Dashboard
               </span>
-              <h2 className="text-xl font-black text-white mt-1">Hello, {user?.email?.split('@')[0]}!</h2>
-              <p className="text-sm text-slate-400 font-medium">
-                You've completed <span className="text-slate-100 font-bold">{ownCompletion.completedTasks}</span> of <span className="text-slate-100 font-bold">{ownCompletion.totalTasks}</span> curriculum checkpoints.
+              <h2 className="text-xl font-black mt-1" style={{ color: 'var(--text-primary)' }}>Hello, {user?.email?.split('@')[0]}!</h2>
+              <p className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
+                You've completed <span className="font-bold" style={{ color: 'var(--text-primary)' }}>{ownCompletion.completedTasks}</span> of <span className="font-bold" style={{ color: 'var(--text-primary)' }}>{ownCompletion.totalTasks}</span> curriculum checkpoints.
               </p>
             </div>
           </div>
 
           {/* Quick Metrics Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 w-full md:w-auto">
-            <div className="bg-slate-950/45 border border-slate-850 rounded-xl p-3.5 flex flex-col justify-center min-w-[125px] text-center md:text-left shadow-inner">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Cohort Rank</span>
-              <span className="text-lg font-black text-indigo-400 mt-0.5">
+            <div className="rounded-xl p-3.5 flex flex-col justify-center min-w-[125px] text-center md:text-left" style={{ background: 'var(--bg-inset)', border: '1px solid var(--border-color)' }}>
+              <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Cohort Rank</span>
+              <span className="text-lg font-black mt-0.5" style={{ color: 'var(--primary)' }}>
                 {myRank ? `#${myRank} of ${cohortSize}` : 'N/A'}
               </span>
             </div>
 
-            <div className="bg-slate-950/45 border border-slate-850 rounded-xl p-3.5 flex flex-col justify-center min-w-[125px] text-center md:text-left shadow-inner">
-              <span className="text-[9px] font-bold uppercase tracking-widest text-slate-500">Current Focus</span>
-              <span className="text-xs font-extrabold text-slate-200 mt-1 truncate max-w-[120px]" title={currentFocusModule?.title || 'None'}>
+            <div className="rounded-xl p-3.5 flex flex-col justify-center min-w-[125px] text-center md:text-left" style={{ background: 'var(--bg-inset)', border: '1px solid var(--border-color)' }}>
+              <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Current Focus</span>
+              <span className="text-xs font-extrabold mt-1 truncate max-w-[120px]" style={{ color: 'var(--text-primary)' }} title={currentFocusModule?.title || 'None'}>
                 {currentFocusModule?.title || 'None'}
               </span>
             </div>
 
-            <div className="col-span-2 sm:col-span-1 bg-slate-950/45 border border-slate-850 rounded-xl p-2.5 flex items-center justify-center min-w-[125px]">
+            <div className="col-span-2 sm:col-span-1 rounded-xl p-2.5 flex items-center justify-center min-w-[125px]" style={{ background: 'var(--bg-inset)', border: '1px solid var(--border-color)' }}>
               <Link href={activeFocusLink} className="w-full">
                 <Button variant="primary" size="sm" className="w-full font-bold text-xs py-2.5 px-3">
                   Resume Tracking
@@ -201,7 +201,7 @@ export default async function ProgressPage() {
         
         {/* Cohort Leaderboard */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 750, color: 'white', letterSpacing: '-0.02em' }}>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 750, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
             Cohort Standings
           </h2>
           
@@ -221,11 +221,10 @@ export default async function ProgressPage() {
                       alignItems: 'center', 
                       justifyContent: 'space-between', 
                       padding: '1rem 1.5rem',
-                      border: isMe ? '1px solid rgba(99, 102, 241, 0.45)' : '1px solid var(--border-color)',
-                      background: isMe ? 'rgba(99, 102, 241, 0.05)' : undefined,
-                      boxShadow: isMe ? '0 0 15px rgba(99, 102, 241, 0.1)' : undefined
+                      border: isMe ? '1px solid rgba(79, 70, 229, 0.3)' : '1px solid var(--border-color)',
+                      background: isMe ? 'rgba(79, 70, 229, 0.03)' : 'var(--bg-surface)',
                     }}
-                    className="hover:border-slate-700/60 transition-colors"
+                    className="transition-colors"
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
                       {/* Rank badge */}
@@ -243,16 +242,16 @@ export default async function ProgressPage() {
                         fontWeight: 800,
                         fontSize: '0.95rem',
                         color: 'white',
-                        boxShadow: '0 2px 8px rgba(0,0,0,0.2)'
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
                       }}>
                         {member.userName.charAt(0).toUpperCase()}
                       </div>
 
                       <div>
-                        <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                        <h3 className="text-sm font-bold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
                           {member.userName}
                           {isMe && (
-                            <span className="text-[8px] font-black uppercase tracking-widest text-indigo-400 bg-indigo-500/15 border border-indigo-500/30 px-1.5 py-0.5 rounded">
+                            <span className="text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded" style={{ color: 'var(--primary)', background: 'var(--primary-light)', border: '1px solid rgba(79, 70, 229, 0.15)' }}>
                               You
                             </span>
                           )}
@@ -267,7 +266,7 @@ export default async function ProgressPage() {
                       <div style={{ flex: 1 }}>
                         <ProgressBar value={member.completionRate} showLabel={false} height={5} />
                       </div>
-                      <span style={{ fontSize: '0.9rem', fontWeight: 800, width: '40px', textAlign: 'right', color: isMe ? 'var(--primary)' : 'white' }}>
+                      <span style={{ fontSize: '0.9rem', fontWeight: 800, width: '40px', textAlign: 'right', color: isMe ? 'var(--primary)' : 'var(--text-primary)' }}>
                         {member.completionRate}%
                       </span>
                       <Link href={`/progress/${member.userId}`}>
@@ -281,9 +280,9 @@ export default async function ProgressPage() {
               })}
             
             {cohortSize === 0 && (
-              <div className="text-center py-10 border border-dashed border-slate-800 rounded-2xl bg-slate-900/10">
+              <div className="text-center py-10 rounded-2xl" style={{ border: '1px dashed var(--border-color)', background: 'var(--bg-inset)' }}>
                 <span className="text-2xl">👥</span>
-                <p className="text-slate-400 text-sm mt-2">No cohort members registered yet.</p>
+                <p className="text-sm mt-2" style={{ color: 'var(--text-muted)' }}>No cohort members registered yet.</p>
               </div>
             )}
           </div>
@@ -292,10 +291,10 @@ export default async function ProgressPage() {
         {/* Cohort Analytics side panel */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <Card glass style={{ gap: '1.25rem', padding: '1.5rem' }}>
-            <h3 style={{ fontSize: '1.15rem', fontWeight: 750, color: 'white', letterSpacing: '-0.01em' }}>
+            <h3 style={{ fontSize: '1.15rem', fontWeight: 750, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
               Weekly Cohort Averages
             </h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
               Calculates the mean completion rate across all cohort members for each roadmap milestone.
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }} className="pt-2">
@@ -310,7 +309,7 @@ export default async function ProgressPage() {
                       <span style={{ color: 'var(--text-secondary)' }}>
                         Month {mNum} Week {wNum}
                       </span>
-                      <span className="text-indigo-400">{metric.averageCompletionRate}%</span>
+                      <span style={{ color: 'var(--primary)' }}>{metric.averageCompletionRate}%</span>
                     </div>
                     <ProgressBar value={metric.averageCompletionRate} showLabel={false} height={4} color="var(--grad-secondary)" />
                   </div>
@@ -323,4 +322,3 @@ export default async function ProgressPage() {
     </div>
   );
 }
-

@@ -39,38 +39,38 @@ export function WeekPracticeCurriculum({ days, initialProgressMap, disabled = fa
     <div className="space-y-6">
       {/* Error Fallback Banner */}
       {error && (
-        <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-xs rounded-xl p-3.5 flex items-center gap-2 animate-pulse">
+        <div className="text-xs rounded-xl p-3.5 flex items-center gap-2" style={{ background: 'var(--danger-bg)', border: '1px solid rgba(220, 38, 38, 0.12)', color: 'var(--danger)' }}>
           <span>⚠️</span>
           <span>{error}</span>
         </div>
       )}
 
       {/* Progress Card Section */}
-      <div className="bg-slate-900/40 backdrop-blur-sm border border-slate-800 rounded-2xl p-5 md:p-6 shadow-lg space-y-4">
+      <div className="rounded-2xl p-5 md:p-6 space-y-4" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider">
+            <h3 className="text-sm font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
               Weekly Practice Progress
             </h3>
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
               {disabled ? 'Viewing user progress (Read-Only).' : 'Mark tasks as completed to update your curriculum tracker.'}
             </p>
           </div>
           <div className="text-left sm:text-right">
-            <span className="text-base font-bold text-white block">
+            <span className="text-base font-bold block" style={{ color: 'var(--text-primary)' }}>
               Progress: {completedTasks} / {totalTasks} tasks completed
             </span>
-            <span className="text-xs font-semibold text-indigo-400">
+            <span className="text-xs font-semibold" style={{ color: 'var(--primary)' }}>
               ({completionPercentage}% finished)
             </span>
           </div>
         </div>
 
         {/* Progress Bar Container */}
-        <div className="w-full h-3 bg-slate-950 rounded-full border border-slate-850 overflow-hidden relative p-[2px]">
+        <div className="w-full h-3 rounded-full overflow-hidden relative p-[2px]" style={{ background: 'var(--bg-inset)', border: '1px solid var(--border-color)' }}>
           <div
-            className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-500 rounded-full transition-all duration-700 ease-out shadow-[0_0_8px_rgba(99,102,241,0.3)]"
-            style={{ width: `${completionPercentage}%` }}
+            className="h-full rounded-full transition-all duration-700 ease-out"
+            style={{ width: `${completionPercentage}%`, background: 'linear-gradient(90deg, #6366f1, #8b5cf6, #059669)', boxShadow: '0 0 8px rgba(99, 102, 241, 0.2)' }}
           />
         </div>
       </div>

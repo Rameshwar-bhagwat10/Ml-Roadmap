@@ -47,7 +47,7 @@ export default async function UserProgressPage({ params }: UserProgressPageProps
           <span>←</span> Back to Group Progress
         </Link>
         {!isOwnProfile && (
-          <div className="mb-4 bg-indigo-950/40 border border-indigo-800/20 text-indigo-400 text-xs rounded-xl p-3.5 flex items-center gap-2 max-w-lg">
+          <div className="mb-4 text-xs rounded-xl p-3.5 flex items-center gap-2 max-w-lg" style={{ background: 'var(--primary-light)', border: '1px solid rgba(79, 70, 229, 0.12)', color: 'var(--primary)' }}>
             <span>🔒</span>
             <span>You are inspecting another member's progress. Read-Only mode is enforced.</span>
           </div>
@@ -59,7 +59,7 @@ export default async function UserProgressPage({ params }: UserProgressPageProps
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '2rem' }}>
-        {/* User Card Card */}
+        {/* User Card */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <Card glass style={{ gap: '1.25rem', alignItems: 'center', textAlign: 'center' }}>
             <div style={{ 
@@ -71,13 +71,15 @@ export default async function UserProgressPage({ params }: UserProgressPageProps
               alignItems: 'center', 
               justifyContent: 'center',
               fontSize: '2rem',
-              fontWeight: 700
+              fontWeight: 700,
+              color: 'white',
+              boxShadow: '0 4px 12px rgba(79, 70, 229, 0.2)'
             }}>
               {userProgress.userName.charAt(0)}
             </div>
             <div>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>{userProgress.userName}</h2>
-              <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Member ID: {userProgress.userId}</span>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-primary)' }}>{userProgress.userName}</h2>
+              <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Member ID: {userProgress.userId}</span>
             </div>
             
             <div style={{ width: '100%', borderTop: '1px solid var(--border-color)', paddingTop: '1.25rem' }}>
@@ -88,12 +90,12 @@ export default async function UserProgressPage({ params }: UserProgressPageProps
 
         {/* Milestone Detail Breakdown */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 600 }}>Milestone Breakdown</h2>
+          <h2 style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--text-primary)' }}>Milestone Breakdown</h2>
           
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
             <Card glass style={{ gap: '0.5rem' }}>
               <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Completed Milestones</span>
-              <h3 style={{ fontSize: '1.75rem', fontWeight: 700 }}>{userProgress.completedMilestones} / {userProgress.totalMilestones}</h3>
+              <h3 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)' }}>{userProgress.completedMilestones} / {userProgress.totalMilestones}</h3>
             </Card>
 
             <Card glass style={{ gap: '0.5rem' }}>
@@ -105,11 +107,11 @@ export default async function UserProgressPage({ params }: UserProgressPageProps
           </div>
 
           <Card glass style={{ marginTop: '1rem', gap: '1rem' }}>
-            <h3 style={{ fontSize: '1.125rem', fontWeight: 600 }}>Weekly Module Progress Breakdown</h3>
+            <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--text-primary)' }}>Weekly Module Progress Breakdown</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '400px', overflowY: 'auto', paddingRight: '0.5rem' }}>
               {modulesBreakdown.map((mod, idx) => (
                 <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.95rem' }}>
-                  <span>{mod.title}</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>{mod.title}</span>
                   <span style={{ color: mod.statusColor, fontWeight: 500 }}>
                     {mod.status === 'Complete' && '✓ '}
                     {mod.status === 'In Progress' && '⚡ '}

@@ -11,10 +11,10 @@ export default async function RoadmapPage() {
   return (
     <div className="space-y-8 animate-fade-in">
       <div>
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white mb-2">
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-2" style={{ color: 'var(--text-primary)' }}>
           Learning Roadmap
         </h1>
-        <p className="text-sm md:text-base text-slate-400 max-w-2xl">
+        <p className="text-sm md:text-base max-w-2xl" style={{ color: 'var(--text-secondary)' }}>
           Follow this structured weekly curriculum to master modern software and AI systems engineering.
         </p>
       </div>
@@ -25,7 +25,7 @@ export default async function RoadmapPage() {
           const monthClean = m.month.split(': ')[1] || m.month;
           return (
             <div key={m.month} className="space-y-4">
-              <h2 className="text-lg font-bold text-indigo-400 tracking-wide uppercase border-b border-slate-800 pb-2">
+              <h2 className="text-lg font-bold tracking-wide uppercase pb-2" style={{ color: 'var(--primary)', borderBottom: '1px solid var(--border-color)' }}>
                 {monthClean}
               </h2>
               

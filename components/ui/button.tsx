@@ -13,9 +13,8 @@ export function Button({
   style,
   ...props
 }: ButtonProps) {
-  // Simple styling matching globals.css colors and premium aesthetics
   const getStyles = () => {
-    let base = {
+    let base: React.CSSProperties = {
       display: 'inline-flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -28,16 +27,16 @@ export function Button({
       fontFamily: 'inherit',
     };
 
-    let variantStyles = {};
+    let variantStyles: React.CSSProperties = {};
     if (variant === 'primary') {
       variantStyles = {
-        background: 'var(--grad-primary)',
-        color: 'var(--text-primary)',
-        boxShadow: 'var(--shadow-md)',
+        background: 'var(--primary)',
+        color: 'var(--text-on-accent)',
+        boxShadow: 'var(--shadow-sm)',
       };
     } else if (variant === 'secondary') {
       variantStyles = {
-        background: 'var(--bg-card)',
+        background: 'var(--bg-surface)',
         color: 'var(--text-primary)',
         border: '1px solid var(--border-color)',
       };
@@ -53,14 +52,13 @@ export function Button({
       };
     } else if (variant === 'glass') {
       variantStyles = {
-        background: 'rgba(255, 255, 255, 0.05)',
-        backdropFilter: 'blur(10px)',
-        border: '1px solid rgba(255, 255, 255, 0.1)',
+        background: 'var(--bg-inset)',
+        border: '1px solid var(--border-color)',
         color: 'var(--text-primary)',
       };
     }
 
-    let sizeStyles = {};
+    let sizeStyles: React.CSSProperties = {};
     if (size === 'sm') {
       sizeStyles = { padding: '6px 12px', fontSize: '0.875rem' };
     } else if (size === 'md') {

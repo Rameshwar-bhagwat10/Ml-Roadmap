@@ -23,35 +23,35 @@ export function RoadmapCard({
   const percent = tasksCount > 0 ? Math.round((completedTasksCount / tasksCount) * 100) : 0;
 
   return (
-    <Card className="animate-fade-in bg-slate-900/50 backdrop-blur-md border border-slate-800 rounded-xl p-5 shadow-md flex flex-col gap-4 hover:border-slate-700/60 transition-all duration-200">
+    <Card className="animate-fade-in rounded-xl p-5 flex flex-col gap-4 transition-all duration-200" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-xs)' }}>
       <div className="flex justify-between items-start">
-        <span className="text-[10px] font-bold tracking-widest text-indigo-400 uppercase bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded">
+        <span className="text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 rounded" style={{ color: 'var(--primary)', background: 'var(--primary-light)', border: '1px solid rgba(79, 70, 229, 0.12)' }}>
           {month.split(':')[0]} / {week}
         </span>
-        <span className={`text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 rounded border ${
-          completed 
-            ? 'bg-emerald-950/40 border-emerald-800/30 text-emerald-400' 
-            : 'bg-slate-950/40 border-slate-800 text-slate-400'
-        }`}>
+        <span className={`text-[10px] uppercase font-bold tracking-widest px-2.5 py-0.5 rounded`} style={{
+          background: completed ? 'var(--success-bg)' : 'var(--bg-inset)',
+          border: `1px solid ${completed ? 'rgba(5, 150, 105, 0.15)' : 'var(--border-color)'}`,
+          color: completed ? 'var(--success)' : 'var(--text-muted)',
+        }}>
           {completed ? 'Completed' : 'In Progress'}
         </span>
       </div>
 
       <div>
-        <h3 className="text-base font-bold text-white mb-2 leading-snug line-clamp-2">
+        <h3 className="text-base font-bold mb-2 leading-snug line-clamp-2" style={{ color: 'var(--text-primary)' }}>
           {title}
         </h3>
       </div>
 
       <div className="mt-auto space-y-2">
-        <div className="flex justify-between text-xs font-semibold text-slate-400">
+        <div className="flex justify-between text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
           <span>Tasks: {completedTasksCount}/{tasksCount}</span>
           <span>{percent}%</span>
         </div>
-        <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-850/50">
+        <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-inset)' }}>
           <div 
-            className="h-full bg-gradient-to-r from-indigo-500 to-indigo-600 transition-all duration-500"
-            style={{ width: `${percent}%` }}
+            className="h-full transition-all duration-500 rounded-full"
+            style={{ width: `${percent}%`, background: 'var(--grad-primary)' }}
           ></div>
         </div>
       </div>
@@ -62,7 +62,7 @@ export function RoadmapCard({
           const weekNum = week.replace(/\D/g, '') || '1';
           return (
             <Link href={`/roadmap/${monthNum}/${weekNum}`} className="w-full">
-              <Button variant="secondary" size="sm" className="w-full py-2 border border-slate-800 bg-slate-950 hover:bg-slate-900 text-slate-300 hover:text-white transition-colors rounded-lg text-xs font-semibold">
+              <Button variant="secondary" size="sm" className="w-full py-2 transition-colors rounded-lg text-xs font-semibold" style={{ background: 'var(--bg-inset)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}>
                 View Details
               </Button>
             </Link>

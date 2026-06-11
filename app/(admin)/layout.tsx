@@ -15,40 +15,41 @@ export default async function AdminLayout({
   const displayName = profile?.name || user?.email || 'Admin User';
 
   return (
-    <div className="flex min-h-screen bg-slate-950 text-white">
+    <div className="flex min-h-screen" style={{ background: 'var(--bg-base)', color: 'var(--text-primary)' }}>
       {/* Sidebar */}
-      <aside className="w-64 bg-slate-900 border-r border-slate-800 p-6 flex flex-col fixed h-screen">
+      <aside className="w-64 border-r p-6 flex flex-col fixed h-screen" style={{ background: 'var(--bg-sidebar)', borderColor: 'var(--border-color)' }}>
         <div className="mb-8">
-          <h2 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
-            <span className="bg-indigo-600 px-2 py-0.5 rounded text-sm font-extrabold text-indigo-100 border border-indigo-500/30">Admin</span>
+          <h2 className="text-xl font-bold tracking-tight flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+            <span className="px-2 py-0.5 rounded text-sm font-extrabold" style={{ background: 'var(--primary)', color: 'var(--text-on-accent)', border: '1px solid rgba(79, 70, 229, 0.3)' }}>Admin</span>
             AI Tracker
           </h2>
         </div>
         <nav className="flex-1 space-y-1">
-          <Link href="/admin/dashboard" className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
+          <Link href="/admin/dashboard" className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200" style={{ color: 'var(--text-secondary)' }}>
             <span>📊</span> Overview
           </Link>
-          <Link href="/admin/users" className="flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
+          <Link href="/admin/users" className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200" style={{ color: 'var(--text-secondary)' }}>
             <span>👥</span> Users Management
           </Link>
         </nav>
-        <div className="pt-6 border-t border-slate-800 text-xs text-slate-500 truncate" title={displayName}>
+        <div className="pt-6 text-xs truncate" style={{ borderTop: '1px solid var(--border-color)', color: 'var(--text-muted)' }} title={displayName}>
           Logged in as {displayName} (Admin)
         </div>
       </aside>
 
       {/* Main Content */}
       <div className="flex-1 pl-64">
-        <header className="h-16 border-b border-slate-800 px-8 flex items-center justify-between bg-slate-900/50 backdrop-blur sticky top-0 z-10">
-          <h1 className="font-semibold text-lg text-indigo-400">Admin Control Panel</h1>
+        <header className="h-16 px-8 flex items-center justify-between sticky top-0 z-10" style={{ borderBottom: '1px solid var(--border-color)', background: 'var(--bg-header)', backdropFilter: 'blur(12px)' }}>
+          <h1 className="font-semibold text-lg" style={{ color: 'var(--primary)' }}>Admin Control Panel</h1>
           <div className="flex items-center gap-4">
-            <span className="text-xs text-indigo-400 bg-indigo-950/50 px-2.5 py-1 rounded-full border border-indigo-800/30 font-semibold">
+            <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ color: 'var(--primary)', background: 'var(--primary-light)', border: '1px solid rgba(79, 70, 229, 0.15)' }}>
               🛠️ System Maintenance
             </span>
             <form action={signOutAction}>
               <button 
                 type="submit" 
-                className="text-sm text-slate-400 hover:text-white transition-colors bg-transparent border-0 cursor-pointer p-0"
+                className="text-sm transition-colors bg-transparent border-0 cursor-pointer p-0"
+                style={{ color: 'var(--text-muted)' }}
               >
                 Sign Out
               </button>

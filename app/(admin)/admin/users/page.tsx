@@ -8,10 +8,10 @@ export default async function AdminUsersPage() {
   return (
     <div className="space-y-8 animate-fade-in">
       <div>
-        <h1 className="text-3xl font-extrabold text-white tracking-tight mb-2">
+        <h1 className="text-3xl font-extrabold tracking-tight mb-2" style={{ color: 'var(--text-primary)' }}>
           User Management
         </h1>
-        <p className="text-sm text-slate-400">
+        <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
           Create, register, and delete learning cohort members.
         </p>
       </div>
