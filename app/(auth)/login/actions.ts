@@ -25,7 +25,7 @@ export async function loginAction(formData: FormData) {
     return { error: err.message || 'An unexpected error occurred during login.' };
   }
 
-  let redirectUrl = '/dashboard';
+  let redirectUrl = '/dashboard?login=success';
   try {
     const { createClient } = await import('@/lib/supabase/server');
     const supabase = await createClient();
@@ -37,7 +37,7 @@ export async function loginAction(formData: FormData) {
         .eq('id', user.id)
         .maybeSingle();
       if (profile?.role === 'admin') {
-        redirectUrl = '/admin/dashboard';
+        redirectUrl = '/admin/dashboard?login=success';
       }
     }
   } catch (err) {

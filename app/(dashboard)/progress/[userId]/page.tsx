@@ -2,8 +2,10 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { ProgressBar } from '@/components/progress/progress-bar';
 import { ProgressService } from '@/features/progress/progress.service';
+import { RoadmapService } from '@/features/roadmap/roadmap.service';
 import { UserService } from '@/features/users/user.service';
 import { createClient } from '@/lib/supabase/server';
 
@@ -16,7 +18,7 @@ interface UserProgressPageProps {
 export default async function UserProgressPage({ params }: UserProgressPageProps) {
   const { userId } = await params;
   
-  // Fetch user profile and completion stats
+  // Fetch user profile
   const user = await UserService.getUserById(userId);
   if (!user) {
     notFound();
@@ -26,8 +28,11 @@ export default async function UserProgressPage({ params }: UserProgressPageProps
   const { data: { user: sessionUser } } = await supabase.auth.getUser();
   const isOwnProfile = sessionUser?.id === userId;
 
+  // Fetch student detailed completion & milestones breakdown
   const completion = await ProgressService.getUserCompletion(userId);
+  const milestones = await RoadmapService.getMilestones(userId);
   const modulesBreakdown = await ProgressService.getUserDetailedBreakdown(userId);
+  
   const currentFocusModule = modulesBreakdown.find(m => m.status === 'In Progress')
     || modulesBreakdown.find(m => m.status === 'Not Started')
     || { title: 'Curriculum Completed!' };
@@ -35,95 +40,266 @@ export default async function UserProgressPage({ params }: UserProgressPageProps
   const userProgress = {
     userName: user.name || user.email,
     userId: user.id,
+    email: user.email,
+    role: user.role,
     completionRate: completion.percentage,
     completedMilestones: completion.completedTasks,
     totalMilestones: completion.totalTasks,
   };
 
+  // Determine study phase
+  let studyPhase = 'Syllabus Starter';
+  let phaseColor = 'text-slate-500 bg-slate-50 border-slate-200';
+  if (userProgress.completionRate >= 80) {
+    studyPhase = 'Curriculum Master';
+    phaseColor = 'text-emerald-600 bg-emerald-50 border-emerald-200';
+  } else if (userProgress.completionRate >= 50) {
+    studyPhase = 'Advanced Architect';
+    phaseColor = 'text-indigo-600 bg-indigo-50 border-indigo-200';
+  } else if (userProgress.completionRate >= 20) {
+    studyPhase = 'Consistent Builder';
+    phaseColor = 'text-amber-600 bg-amber-50 border-amber-200';
+  }
+
+  // Deterministic avatar gradient
+  const getAvatarGrad = (name: string) => {
+    const charCodeSum = name.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+    const grads = [
+      'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+      'linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)',
+      'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+      'linear-gradient(135deg, #ec4899 0%, #a855f7 100%)',
+      'linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%)',
+    ];
+    return grads[charCodeSum % grads.length];
+  };
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-      <div>
-        <Link href="/progress" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--primary)', marginBottom: '1rem', fontSize: '0.875rem' }}>
-          <span>←</span> Back to Group Progress
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }} className="animate-fade-in">
+      {/* Back button and Page Title */}
+      <div className="space-y-5">
+        <Link 
+          href="/progress" 
+          className="text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors flex items-center gap-2 select-none group w-fit"
+        >
+          <span className="w-7 h-7 rounded-full bg-white border border-slate-100 flex items-center justify-center shadow-sm group-hover:-translate-x-0.5 transition-transform duration-200">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+          </span>
+          <span>Back to Group Standings</span>
         </Link>
+
+        {/* Read-only notification banner */}
         {!isOwnProfile && (
-          <div className="mb-4 text-xs rounded-xl p-3.5 flex items-center gap-2 max-w-lg" style={{ background: 'var(--primary-light)', border: '1px solid rgba(79, 70, 229, 0.12)', color: 'var(--primary)' }}>
-            <span>🔒</span>
-            <span>You are inspecting another member's progress. Read-Only mode is enforced.</span>
+          <div className="rounded-[20px] p-4.5 bg-gradient-to-r from-indigo-50/80 via-white to-indigo-50/30 border border-indigo-100/40 text-indigo-850 text-[12px] font-bold flex items-start sm:items-center gap-3 shadow-[0_4px_20px_rgba(99,102,241,0.02)] animate-pulse">
+            <span className="text-base flex-shrink-0">🔒</span>
+            <span className="leading-relaxed">
+              You are inspecting another member's progress. Read-only timeline details are presented.
+            </span>
           </div>
         )}
-        <h1 className="gradient-text" style={{ fontSize: '2.5rem', fontWeight: 700, marginBottom: '0.5rem' }}>
-          {userProgress.userName}'s Progress
-        </h1>
-        <p style={{ color: 'var(--text-secondary)' }}>Detailed individual metrics and milestones completed.</p>
+
+        <div className="space-y-1">
+          <h1 className="text-3xl md:text-4xl font-black text-slate-800 tracking-tight" style={{ fontFamily: "'Outfit', sans-serif" }}>
+            {isOwnProfile ? 'My Detailed Progress' : `${userProgress.userName}'s Progress`}
+          </h1>
+          <p className="text-sm text-slate-500">Detailed individual metrics, syllabus benchmarks, and roadmap completion.</p>
+        </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '2rem' }}>
-        {/* User Card */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          <Card glass style={{ gap: '1.25rem', alignItems: 'center', textAlign: 'center' }}>
-            <div style={{ 
-              width: '80px', 
-              height: '80px', 
-              borderRadius: '50%', 
-              background: 'var(--grad-primary)', 
-              display: 'flex', 
-              alignItems: 'center', 
-              justifyContent: 'center',
-              fontSize: '2rem',
-              fontWeight: 700,
-              color: 'white',
-              boxShadow: '0 4px 12px rgba(79, 70, 229, 0.2)'
-            }}>
-              {userProgress.userName.charAt(0)}
-            </div>
-            <div>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-primary)' }}>{userProgress.userName}</h2>
-              <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Member ID: {userProgress.userId}</span>
-            </div>
-            
-            <div style={{ width: '100%', borderTop: '1px solid var(--border-color)', paddingTop: '1.25rem' }}>
-              <ProgressBar value={userProgress.completionRate} />
-            </div>
-          </Card>
-        </div>
-
-        {/* Milestone Detail Breakdown */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <h2 style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--text-primary)' }}>Milestone Breakdown</h2>
+      {/* Unified Profile Metrics Panel */}
+      <div className="rounded-[24px] border border-slate-100 bg-white p-6 md:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.015)] transition-all duration-300">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
-            <Card glass style={{ gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Completed Milestones</span>
-              <h3 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-primary)' }}>{userProgress.completedMilestones} / {userProgress.totalMilestones}</h3>
-            </Card>
-
-            <Card glass style={{ gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>Current Focus</span>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--primary)' }} className="truncate" title={currentFocusModule.title}>
-                {currentFocusModule.title}
-              </h3>
-            </Card>
+          {/* Left Block: User Identity (4 Cols) */}
+          <div className="lg:col-span-4 flex items-center gap-4 border-b lg:border-b-0 lg:border-r border-slate-100 pb-4 lg:pb-0 lg:pr-6">
+            <div 
+              style={{ background: getAvatarGrad(userProgress.userName) }} 
+              className="w-16 h-16 rounded-full flex items-center justify-center font-black text-white text-xl shadow-md border-2 border-white select-none flex-shrink-0"
+            >
+              {userProgress.userName.charAt(0).toUpperCase()}
+            </div>
+            <div className="space-y-1 truncate">
+              <span className="text-[8px] uppercase font-black tracking-widest text-indigo-600 bg-indigo-50 border border-indigo-100/40 px-2 py-0.5 rounded select-none">
+                {userProgress.role}
+              </span>
+              <h2 className="text-lg font-black text-slate-800 truncate leading-snug">{userProgress.userName}</h2>
+              <p className="text-xs text-slate-400 font-semibold truncate leading-tight">{userProgress.email}</p>
+            </div>
           </div>
 
-          <Card glass style={{ marginTop: '1rem', gap: '1rem' }}>
-            <h3 style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--text-primary)' }}>Weekly Module Progress Breakdown</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', maxHeight: '400px', overflowY: 'auto', paddingRight: '0.5rem' }}>
-              {modulesBreakdown.map((mod, idx) => (
-                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.95rem' }}>
-                  <span style={{ color: 'var(--text-secondary)' }}>{mod.title}</span>
-                  <span style={{ color: mod.statusColor, fontWeight: 500 }}>
-                    {mod.status === 'Complete' && '✓ '}
-                    {mod.status === 'In Progress' && '⚡ '}
-                    {mod.status}
-                  </span>
-                </div>
-              ))}
-              {modulesBreakdown.length === 0 && (
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>No modules found.</p>
-              )}
+          {/* Right Block: Core Progress Metrics (8 Cols) */}
+          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 text-left">
+            
+            {/* Metric 1: Rate */}
+            <div className="space-y-1.5">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Completion Rate</span>
+              <span className="text-2xl font-black text-slate-850 block leading-none" style={{ fontFamily: "'Outfit', sans-serif" }}>{userProgress.completionRate}%</span>
+              <div className="w-full h-1.5 bg-slate-50 border border-slate-100 rounded-full overflow-hidden">
+                <div 
+                  className="h-full rounded-full bg-gradient-to-r from-indigo-650 to-indigo-450 transition-all duration-500" 
+                  style={{ width: `${userProgress.completionRate}%` }} 
+                />
+              </div>
             </div>
-          </Card>
+
+            {/* Metric 2: Ratio */}
+            <div className="space-y-1">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Checkpoints</span>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-2xl font-black text-slate-850 leading-none" style={{ fontFamily: "'Outfit', sans-serif" }}>{userProgress.completedMilestones}</span>
+                <span className="text-xs font-bold text-slate-450">/ {userProgress.totalMilestones}</span>
+              </div>
+              <p className="text-[9px] text-slate-400 font-black uppercase tracking-wider mt-1.5">Milestones finished</p>
+            </div>
+
+            {/* Metric 3: Focus */}
+            <div className="space-y-1 truncate">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Current Focus</span>
+              <div className="text-sm font-black text-indigo-650 truncate mt-1" title={currentFocusModule.title}>
+                {currentFocusModule.title.split(' - ')[1] || currentFocusModule.title}
+              </div>
+              <p className="text-[9px] text-slate-400 font-black uppercase tracking-wider mt-1 truncate">
+                {currentFocusModule.title.split(' - ')[0] || 'Roadmap Track'}
+              </p>
+            </div>
+
+            {/* Metric 4: Phase */}
+            <div className="space-y-1.5 flex flex-col justify-center items-start">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Study Phase</span>
+              <span className={`text-[9px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg border ${phaseColor} select-none`}>
+                {studyPhase}
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+      {/* Nested Month-by-Week Syllabus Timeline */}
+      <div className="space-y-6">
+        <div className="pb-2 border-b border-slate-200">
+          <h2 className="text-xl font-extrabold text-slate-800 tracking-tight" style={{ fontFamily: "'Outfit', sans-serif" }}>
+            Roadmap Timeline & Weekly Milestones
+          </h2>
+        </div>
+
+        <div className="space-y-10">
+          {milestones.map((milestone, mIdx) => {
+            const monthHeader = milestone.month.split(': ')[0] || 'Month';
+            const monthSubject = milestone.month.split(': ')[1] || 'Syllabus Core';
+            
+            // Calculate Month aggregate completion rate
+            const mTotalTasks = milestone.weeks.reduce((sum, w) => sum + w.tasksCount, 0);
+            const mCompletedTasks = milestone.weeks.reduce((sum, w) => sum + w.completedTasksCount, 0);
+            const mPercentage = mTotalTasks > 0 ? Math.round((mCompletedTasks / mTotalTasks) * 100) : 0;
+            const monthNum = parseInt(monthHeader.replace(/\D/g, ''), 10) || 1;
+
+            return (
+              <div key={mIdx} className="space-y-4">
+                {/* Month Heading Title */}
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-slate-100 z-10 relative">
+                  <div>
+                    <span className="text-[9px] font-black uppercase tracking-widest text-indigo-650 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100/40 select-none">
+                      {monthHeader}
+                    </span>
+                    <h3 className="text-base font-black text-slate-800 mt-1">
+                      {monthSubject}
+                    </h3>
+                  </div>
+                  <div className="flex items-center gap-3 w-44">
+                    <div className="flex-1">
+                      <div className="w-full h-1.5 bg-slate-50 border border-slate-100/80 rounded-full overflow-hidden">
+                        <div 
+                          className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-indigo-400 transition-all duration-500" 
+                          style={{ width: `${mPercentage}%` }} 
+                        />
+                      </div>
+                    </div>
+                    <span className="text-xs font-black text-indigo-650 w-8 text-right select-none">
+                      {mPercentage}%
+                    </span>
+                  </div>
+                </div>
+
+                {/* Weeks Grid Checklist */}
+                <div className="space-y-3 z-10 relative pl-4">
+                  {milestone.weeks.map((w, wIdx) => {
+                    const weekNum = parseInt(w.week.replace(/\D/g, ''), 10) || 1;
+                    
+                    // Determine Status badge
+                    let badgeLabel = 'Not Started';
+                    let badgeClass = 'bg-slate-50 border-slate-200/50 text-slate-500';
+                    let badgeIcon = '○';
+                    if (w.completed) {
+                      badgeLabel = 'Complete';
+                      badgeClass = 'bg-emerald-50 border-emerald-100/45 text-emerald-700';
+                      badgeIcon = '✓';
+                    } else if (w.completedTasksCount > 0) {
+                      badgeLabel = 'In Progress';
+                      badgeClass = 'bg-amber-50 border-amber-100/45 text-amber-700 animate-pulse';
+                      badgeIcon = '⚡';
+                    }
+
+                    return (
+                      <div 
+                        key={w.week} 
+                        className="rounded-2xl border border-slate-100 bg-white p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-[0_4px_15px_rgba(0,0,0,0.005)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.012)] hover:-translate-y-0.5 transition-all duration-300 w-full"
+                      >
+                        <div className="flex items-center gap-4">
+                          {/* Left index circle */}
+                          <div 
+                            className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black border-2 shadow-xs select-none ${
+                              w.completed 
+                                ? 'bg-emerald-50 border-emerald-500 text-emerald-600' 
+                                : w.completedTasksCount > 0 
+                                ? 'bg-amber-50 border-amber-500 text-amber-600 animate-pulse' 
+                                : 'bg-slate-50 border-slate-200 text-slate-400'
+                            }`}
+                          >
+                            {weekNum}
+                          </div>
+                          
+                          <div>
+                            <h4 className="text-xs font-black text-slate-800 leading-snug">
+                              Week {weekNum} Curriculum Detail
+                            </h4>
+                            <p className="text-[10px] text-slate-400 font-bold mt-0.5 leading-tight">
+                              Tasks finished: {w.completedTasksCount} of {w.tasksCount} Checkpoints
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* Status badge & Resume Actions (Clutter-free, removed nested progress bar) */}
+                        <div className="flex items-center justify-between sm:justify-end gap-4 flex-shrink-0">
+                          <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded border ${badgeClass} select-none`}>
+                            {badgeIcon} {badgeLabel}
+                          </span>
+
+                          {isOwnProfile && !w.completed ? (
+                            <Link href={`/roadmap/${monthNum}/${weekNum}`} className="flex-shrink-0">
+                              <button className="rounded-full px-5 py-2.5 text-[9px] font-black uppercase tracking-wider shadow-sm transition-all border-0 cursor-pointer bg-slate-900 text-white hover:bg-slate-800 hover:scale-102">
+                                Study Week
+                              </button>
+                            </Link>
+                          ) : (
+                            <Link href={`/roadmap/${monthNum}/${weekNum}`} className="flex-shrink-0">
+                              <button className="rounded-full px-5 py-2.5 text-[9px] font-black uppercase tracking-wider shadow-sm transition-all border-0 cursor-pointer bg-slate-100 text-slate-655 hover:bg-slate-200/80">
+                                Inspect
+                              </button>
+                            </Link>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

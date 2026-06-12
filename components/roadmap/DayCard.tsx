@@ -16,16 +16,16 @@ interface DayCardProps {
 
 export function DayCard({ day, tasks, progressMap, toggleTask, disabled = false }: DayCardProps) {
   return (
-    <div className="rounded-xl p-5 transition-all flex flex-col gap-4" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-xs)' }}>
+    <div className="rounded-[22px] border border-slate-100 bg-white p-5 flex flex-col gap-4 shadow-[0_4px_20px_rgba(0,0,0,0.006)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.012)] hover:-translate-y-0.5 transition-all duration-300">
       {/* Day Header */}
-      <div className="flex items-center justify-between pb-3" style={{ borderBottom: '1px solid var(--border-color)' }}>
-        <h3 className="text-base font-bold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-          <span className="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold" style={{ background: 'var(--primary-light)', color: 'var(--primary)', border: '1px solid rgba(79, 70, 229, 0.15)' }}>
+      <div className="flex items-center justify-between pb-3.5 border-b border-slate-50">
+        <h3 className="text-sm font-black text-slate-800 tracking-tight flex items-center gap-2.5">
+          <span className="w-7 h-7 rounded-[9px] flex items-center justify-center text-[10px] font-black bg-indigo-50 border border-indigo-100/40 text-indigo-600 select-none">
             D{day}
           </span>
           Day {day}
         </h3>
-        <span className="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded" style={{ color: 'var(--text-muted)', background: 'var(--bg-inset)', border: '1px solid var(--border-subtle)' }}>
+        <span className="text-[9px] uppercase font-black tracking-wider px-2.5 py-1 rounded-lg border border-slate-200/50 bg-slate-50/50 text-slate-450">
           {tasks.length} {tasks.length === 1 ? 'Task' : 'Tasks'}
         </span>
       </div>
@@ -44,7 +44,7 @@ export function DayCard({ day, tasks, progressMap, toggleTask, disabled = false 
             />
           ))
         ) : (
-          <div className="text-xs italic p-4 text-center rounded-lg" style={{ color: 'var(--text-muted)', border: '1px dashed var(--border-color)' }}>
+          <div className="text-xs font-semibold italic py-6 text-center rounded-2xl border border-dashed border-slate-150 text-slate-400 bg-slate-50/30">
             No practice scheduled for today.
           </div>
         )}

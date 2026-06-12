@@ -76,18 +76,19 @@ export default async function WeekPage({ params }: PageProps) {
     errorMsg = err.message || 'Failed to fetch tasks';
   }
 
-  // Determine dynamic Previous and Next week routes
+  // Determine dynamic Previous and Next week routes + sequential unlocking
   let prevWeek: { month: number; week: number } | null = null;
   let nextWeek: { month: number; week: number } | null = null;
+  let isUnlocked = true;
 
   try {
-    const milestones = await RoadmapService.getMilestones();
-    const allWeeks: { month: number; week: number }[] = [];
+    const milestones = await RoadmapService.getMilestones(user?.id);
+    const allWeeks: { month: number; week: number; completed: boolean }[] = [];
     milestones.forEach(m => {
       const mNum = parseInt(m.month.split(':')[0].replace(/\D/g, ''), 10);
       m.weeks.forEach(w => {
         const wNum = parseInt(w.week.replace(/\D/g, ''), 10);
-        allWeeks.push({ month: mNum, week: wNum });
+        allWeeks.push({ month: mNum, week: wNum, completed: w.completed });
       });
     });
 
@@ -95,9 +96,13 @@ export default async function WeekPage({ params }: PageProps) {
     if (currentIndex !== -1) {
       prevWeek = currentIndex > 0 ? allWeeks[currentIndex - 1] : null;
       nextWeek = currentIndex < allWeeks.length - 1 ? allWeeks[currentIndex + 1] : null;
+      
+      // Sequential Unlock Rule: week index 0 is always unlocked, 
+      // other weeks are unlocked only if the preceding week is fully completed.
+      isUnlocked = currentIndex === 0 || allWeeks[currentIndex - 1].completed;
     }
   } catch (e) {
-    console.error('Error resolving week navigation routes:', e);
+    console.error('Error resolving week navigation routes and locks:', e);
   }
 
   if (errorMsg) {
@@ -129,13 +134,18 @@ export default async function WeekPage({ params }: PageProps) {
   return (
     <div className="space-y-8 animate-fade-in">
       {/* Navigation & Back Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <Link
           href="/roadmap"
-          className="text-xs font-semibold transition-colors flex items-center gap-1.5"
-          style={{ color: 'var(--text-muted)' }}
+          className="text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors flex items-center gap-2 select-none group w-fit"
         >
-          <span>←</span> Back to Roadmap List
+          <span className="w-7 h-7 rounded-full bg-white border border-slate-100 flex items-center justify-center shadow-sm group-hover:-translate-x-0.5 transition-transform duration-200">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+          </span>
+          <span>Back to Roadmap</span>
         </Link>
 
         {/* Previous / Next buttons */}
@@ -143,36 +153,32 @@ export default async function WeekPage({ params }: PageProps) {
           {prevWeek ? (
             <Link
               href={`/roadmap/${prevWeek.month}/${prevWeek.week}`}
-              className="text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors"
-              style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}
+              className="text-xs font-bold px-5 py-2.5 rounded-full transition-all border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-700 shadow-sm flex items-center gap-1.5"
             >
-              ← Previous Week
+              <span>←</span> Prev Week
             </Link>
           ) : (
             <button
               disabled
-              className="text-xs font-semibold px-3.5 py-2 rounded-lg cursor-not-allowed"
-              style={{ background: 'var(--bg-inset)', border: '1px solid var(--border-subtle)', color: 'var(--text-muted)', opacity: 0.5 }}
+              className="text-xs font-bold px-5 py-2.5 rounded-full border border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed flex items-center gap-1.5 opacity-60"
             >
-              ← Previous Week
+              <span>←</span> Prev Week
             </button>
           )}
 
           {nextWeek ? (
             <Link
               href={`/roadmap/${nextWeek.month}/${nextWeek.week}`}
-              className="text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors"
-              style={{ background: 'var(--primary)', color: 'var(--text-on-accent)' }}
+              className="text-xs font-bold px-5 py-2.5 rounded-full transition-all bg-slate-900 hover:bg-slate-800 text-white shadow-sm flex items-center gap-1.5 hover:scale-102"
             >
-              Next Week →
+              Next Week <span>→</span>
             </Link>
           ) : (
             <button
               disabled
-              className="text-xs font-semibold px-3.5 py-2 rounded-lg cursor-not-allowed"
-              style={{ background: 'var(--bg-inset)', border: '1px solid var(--border-subtle)', color: 'var(--text-muted)', opacity: 0.5 }}
+              className="text-xs font-bold px-5 py-2.5 rounded-full border border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed flex items-center gap-1.5 opacity-60"
             >
-              Next Week →
+              Next Week <span>→</span>
             </button>
           )}
         </div>
@@ -189,11 +195,27 @@ export default async function WeekPage({ params }: PageProps) {
       />
 
       {/* Daily Practice Checklist */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-bold flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
-          📅 Weekly Schedule
-        </h2>
-        <WeekPracticeCurriculum days={data.days} initialProgressMap={initialProgressMap} />
+      <div className="space-y-6 pt-2">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-extrabold tracking-tight text-slate-800 flex items-center gap-2" style={{ fontFamily: "'Outfit', sans-serif" }}>
+            <span>📅</span> Weekly Schedule
+          </h2>
+        </div>
+        
+        {!isUnlocked && (
+          <div className="rounded-[20px] p-4.5 bg-gradient-to-r from-amber-50/80 via-white to-amber-50/30 border border-amber-200/60 text-amber-800 text-[12px] font-bold flex items-start sm:items-center gap-3 shadow-[0_4px_20px_rgba(245,158,11,0.03)] animate-pulse">
+            <span className="text-base flex-shrink-0">🔒</span>
+            <span className="leading-relaxed">
+              Locked: Complete previous work to unlock this week's checklist. Currently, you can only see the roadmap tasks but cannot mark them.
+            </span>
+          </div>
+        )}
+
+        <WeekPracticeCurriculum 
+          days={data.days} 
+          initialProgressMap={initialProgressMap} 
+          disabled={!isUnlocked}
+        />
       </div>
     </div>
   );

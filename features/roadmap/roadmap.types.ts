@@ -20,6 +20,8 @@ export interface MilestoneWeek {
   completed: boolean;
   tasksCount: number;
   completedTasksCount: number;
+  isUnlocked?: boolean;
+  isStudying?: boolean;
 }
 
 export interface MilestoneGroup {

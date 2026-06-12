@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ProgressBar } from '@/components/progress/progress-bar';
+import { useToast } from '@/components/ui/toast';
 
 interface UserProgressData {
   userId: string;
@@ -28,16 +29,13 @@ export function UserManagement({ users }: UserManagementProps) {
   const [role, setRole] = useState<'member' | 'admin'>('member');
 
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const toast = useToast();
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setError(null);
-    setSuccess(null);
 
     try {
       const res = await fetch('/api/admin/users', {
@@ -53,7 +51,7 @@ export function UserManagement({ users }: UserManagementProps) {
         throw new Error(data.error || 'Failed to create user');
       }
 
-      setSuccess(`User "${name || email}" successfully created.`);
+      toast.success(`User "${name || email}" successfully registered.`, 'User Created');
       setEmail('');
       setPassword('');
       setName('');
@@ -63,7 +61,7 @@ export function UserManagement({ users }: UserManagementProps) {
       // Refresh the page data
       router.refresh();
     } catch (err: any) {
-      setError(err.message || 'An error occurred.');
+      toast.error(err.message || 'An error occurred.', 'Error Creating User');
     } finally {
       setLoading(false);
     }
@@ -75,8 +73,6 @@ export function UserManagement({ users }: UserManagementProps) {
     }
 
     setDeletingId(userId);
-    setError(null);
-    setSuccess(null);
 
     try {
       const res = await fetch(`/api/admin/users/${userId}`, {
@@ -88,10 +84,10 @@ export function UserManagement({ users }: UserManagementProps) {
         throw new Error(data.error || 'Failed to delete user');
       }
 
-      setSuccess(`User "${userName}" successfully deleted.`);
+      toast.success(`User "${userName}" successfully deleted.`, 'User Deleted');
       router.refresh();
     } catch (err: any) {
-      setError(err.message || 'An error occurred during deletion.');
+      toast.error(err.message || 'An error occurred during deletion.', 'Error Deleting User');
     } finally {
       setDeletingId(null);
     }
@@ -111,20 +107,6 @@ export function UserManagement({ users }: UserManagementProps) {
 
   return (
     <div className="space-y-6">
-      {/* Toast notifications */}
-      {error && (
-        <div className="text-xs rounded-xl p-3.5 flex items-center gap-2" style={{ background: 'var(--danger-bg)', border: '1px solid rgba(220, 38, 38, 0.12)', color: 'var(--danger)' }}>
-          <span>⚠️</span>
-          <span>{error}</span>
-        </div>
-      )}
-
-      {success && (
-        <div className="text-xs rounded-xl p-3.5 flex items-center gap-2" style={{ background: 'var(--success-bg)', border: '1px solid rgba(5, 150, 105, 0.12)', color: 'var(--success)' }}>
-          <span>✓</span>
-          <span>{success}</span>
-        </div>
-      )}
 
       {/* Top action header */}
       <div className="flex justify-between items-center">

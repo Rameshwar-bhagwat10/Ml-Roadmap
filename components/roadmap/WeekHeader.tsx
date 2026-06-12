@@ -9,6 +9,7 @@ interface WeekHeaderProps {
   tip: string;
 }
 
+
 export function WeekHeader({
   month,
   week,
@@ -18,92 +19,92 @@ export function WeekHeader({
   tip,
 }: WeekHeaderProps) {
   return (
-    <div className="rounded-2xl p-6 md:p-8 space-y-6" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)', boxShadow: 'var(--shadow-sm)' }}>
+    <div className="rounded-[24px] border border-slate-100 bg-white p-6 md:p-8 space-y-8 shadow-[0_8px_30px_rgba(0,0,0,0.015)] transition-all duration-300">
       {/* Week Title & Badge */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5" style={{ borderBottom: '1px solid var(--border-color)' }}>
-        <div>
-          <h2 className="text-sm font-semibold tracking-wider uppercase" style={{ color: 'var(--primary)' }}>
-            Month {month}
-          </h2>
-          <h1 className="text-3xl font-bold mt-1" style={{ color: 'var(--text-primary)' }}>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-50">
+        <div className="space-y-1">
+          <span className="text-[10px] font-black text-indigo-600 tracking-widest uppercase block">
+            Month {month} Curriculum
+          </span>
+          <h1 className="text-2xl md:text-3xl font-black text-slate-800 tracking-tight" style={{ fontFamily: "'Outfit', sans-serif" }}>
             Week {week} Overview
           </h1>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold px-3 py-1.5 rounded-full" style={{ background: 'var(--primary-light)', color: 'var(--primary)', border: '1px solid rgba(79, 70, 229, 0.15)' }}>
-            📖 Focus Curriculum
+        <div className="self-start sm:self-center">
+          <span className="text-[10px] font-extrabold bg-indigo-50 border border-indigo-100/40 text-indigo-650 px-3.5 py-1.5 rounded-lg uppercase tracking-wider select-none flex items-center gap-1.5 shadow-sm">
+            <span>📖</span> Focus Curriculum
           </span>
         </div>
       </div>
 
       {/* Meta Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Left Side: Topics & Tools */}
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Left Side: Topics & Tools (lg:col-span-7) */}
+        <div className="space-y-8 lg:col-span-7">
           {/* Topics */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-widest mb-3 flex items-center gap-2" style={{ color: 'var(--text-muted)' }}>
-              <span style={{ color: 'var(--primary)' }}>⚡</span> Topics Covered
+          <div className="space-y-4">
+            <h3 className="text-[10px] font-black text-slate-450 uppercase tracking-widest flex items-center gap-2">
+              <span className="text-indigo-600">⚡</span> Topics Covered
             </h3>
             {topics.length > 0 ? (
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {topics.map((topic, i) => (
                   <li
                     key={i}
-                    className="flex items-start gap-2.5 text-sm rounded-lg p-2.5 transition-colors"
-                    style={{ color: 'var(--text-secondary)', background: 'var(--bg-inset)', border: '1px solid var(--border-subtle)' }}
+                    className="flex items-center gap-2.5 text-xs font-bold text-slate-700 bg-slate-50/50 border border-slate-100/60 p-3.5 rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.005)]"
                   >
-                    <span className="font-bold mt-0.5" style={{ color: 'var(--primary)' }}>•</span>
-                    <span>{topic}</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6366f1" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span className="truncate">{topic}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm italic" style={{ color: 'var(--text-muted)' }}>No topics specified for this week.</p>
+              <p className="text-xs italic text-slate-400">No topics specified for this week.</p>
             )}
           </div>
 
           {/* Tools */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-widest mb-3 flex items-center gap-2" style={{ color: 'var(--text-muted)' }}>
-              <span style={{ color: 'var(--primary)' }}>🛠️</span> Tools & Environment
+          <div className="space-y-4">
+            <h3 className="text-[10px] font-black text-slate-450 uppercase tracking-widest flex items-center gap-2">
+              <span className="text-indigo-600">🛠️</span> Tools & Environment
             </h3>
             {tools.length > 0 ? (
               <div className="flex flex-wrap gap-2">
                 {tools.map((tool, i) => (
                   <span
                     key={i}
-                    className="text-xs font-medium px-3 py-1.5 rounded-lg transition-colors"
-                    style={{ background: 'var(--bg-inset)', color: 'var(--text-secondary)', border: '1px solid var(--border-color)' }}
+                    className="text-[10px] font-extrabold px-3 py-1.5 bg-slate-50 border border-slate-200/50 text-slate-600 rounded-lg tracking-wider transition-all hover:bg-slate-100/60 shadow-sm"
                   >
                     {tool}
                   </span>
                 ))}
               </div>
             ) : (
-              <p className="text-sm italic" style={{ color: 'var(--text-muted)' }}>No tools specified.</p>
+              <p className="text-xs italic text-slate-400">No tools specified.</p>
             )}
           </div>
         </div>
 
-        {/* Right Side: Project & Tip */}
-        <div className="space-y-6 md:border-l md:pl-8" style={{ borderColor: 'var(--border-color)' }}>
+        {/* Right Side: Project & Tip (lg:col-span-5) */}
+        <div className="space-y-6 lg:col-span-5 lg:border-l lg:border-slate-50 lg:pl-8">
           {/* Project */}
-          <div className="rounded-xl p-5 transition-all" style={{ background: 'rgba(79, 70, 229, 0.04)', border: '1px solid rgba(79, 70, 229, 0.12)' }}>
-            <h3 className="text-xs font-bold uppercase tracking-widest mb-2.5 flex items-center gap-2" style={{ color: 'var(--primary)' }}>
-              🏆 Weekly Project Objective
+          <div className="rounded-[20px] p-6 bg-gradient-to-br from-indigo-50/40 via-white to-blue-50/20 border border-indigo-100/40 shadow-[0_4px_16px_rgba(99,102,241,0.02)] space-y-2">
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-indigo-600 flex items-center gap-1.5">
+              <span>🏆</span> Weekly Project Objective
             </h3>
-            <p className="text-sm font-medium leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-xs font-semibold leading-relaxed text-slate-700">
               {project || "No project specified for this week."}
             </p>
           </div>
 
           {/* Pro Tip */}
-          <div className="rounded-xl p-5 transition-all" style={{ background: 'rgba(5, 150, 105, 0.04)', border: '1px solid rgba(5, 150, 105, 0.12)' }}>
-            <h3 className="text-xs font-bold uppercase tracking-widest mb-2.5 flex items-center gap-2" style={{ color: 'var(--success)' }}>
-              💡 Pro Tip
+          <div className="rounded-[20px] p-6 bg-gradient-to-br from-emerald-50/40 via-white to-teal-50/20 border border-emerald-100/40 shadow-[0_4px_16px_rgba(16,185,129,0.02)] space-y-2">
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-emerald-700 flex items-center gap-1.5">
+              <span>💡</span> Pro Tip
             </h3>
-            <p className="text-sm leading-relaxed italic" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-xs font-bold leading-relaxed text-slate-700 italic">
               &ldquo;{tip || "Keep practicing and coding daily!"}&rdquo;
             </p>
           </div>

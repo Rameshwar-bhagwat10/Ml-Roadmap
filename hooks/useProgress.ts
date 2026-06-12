@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useToast } from '@/components/ui/toast';
 
 export interface ProgressMap {
   [taskId: string]: boolean;
@@ -9,14 +10,13 @@ export interface ProgressMap {
 export function useProgress(initialProgressMap?: ProgressMap) {
   const [progressMap, setProgressMap] = useState<ProgressMap>(initialProgressMap || {});
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
   const pendingToggles = useRef<Set<string>>(new Set());
 
   // Function to fetch progress from database and set it as map state
   const getProgress = useCallback(async () => {
     try {
       setLoading(true);
-      setError(null);
       const res = await fetch('/api/progress');
       if (!res.ok) {
         throw new Error(`Failed to fetch progress: ${res.statusText}`);
@@ -30,11 +30,11 @@ export function useProgress(initialProgressMap?: ProgressMap) {
       }
       setProgressMap(map);
     } catch (err: any) {
-      setError(err.message || 'An error occurred while fetching progress.');
+      toast.error(err.message || 'An error occurred while fetching progress.', 'Fetch Failed');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [toast]);
 
   // Fetch progress on load if no initial map was provided
   useEffect(() => {
@@ -74,11 +74,18 @@ export function useProgress(initialProgressMap?: ProgressMap) {
 
       const result = await res.json();
       if (result.success && result.progress) {
+        const completedState = result.progress.completed;
         // Enforce synchronization with the actual DB return status
         setProgressMap((prev) => ({
           ...prev,
-          [taskId]: result.progress.completed,
+          [taskId]: completedState,
         }));
+        
+        if (completedState) {
+          toast.success('Checkpoint marked as completed!', 'Task Completed');
+        } else {
+          toast.info('Checkpoint marked as incomplete.', 'Task Reset');
+        }
       } else {
         throw new Error('API did not return a valid progress record.');
       }
@@ -88,16 +95,15 @@ export function useProgress(initialProgressMap?: ProgressMap) {
         ...prev,
         [taskId]: previousValue,
       }));
-      setError(err.message || 'An error occurred during task toggle.');
+      toast.error(err.message || 'An error occurred during task toggle.', 'Update Failed');
     } finally {
       pendingToggles.current.delete(taskId);
     }
-  }, [progressMap]);
+  }, [progressMap, toast]);
 
   return {
     progressMap,
     loading,
-    error,
     getProgress,
     toggleTask,
   };
