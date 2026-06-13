@@ -22,10 +22,17 @@ export interface UserProgressOverview {
   role?: 'admin' | 'member';
 }
 
+export interface UserRate {
+  userId: string;
+  userName: string;
+  completionRate: number;
+}
+
 export interface GroupProgressMetric {
   month: string;
   week: string;
   averageCompletionRate: number;
+  userRates?: UserRate[];
 }
 
 export interface UserDetailedModuleProgress {

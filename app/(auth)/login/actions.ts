@@ -11,6 +11,8 @@ export async function loginAction(formData: FormData) {
     return { error: 'Email and password are required.' };
   }
 
+  let userRole = 'member';
+
   try {
     const { user, error } = await AuthService.login(email, password);
 
@@ -19,30 +21,30 @@ export async function loginAction(formData: FormData) {
     }
 
     if (user) {
-      await AuthService.syncUser(user);
-    }
-  } catch (err: any) {
-    return { error: err.message || 'An unexpected error occurred during login.' };
-  }
-
-  let redirectUrl = '/dashboard?login=success';
-  try {
-    const { createClient } = await import('@/lib/supabase/server');
-    const supabase = await createClient();
-    const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
+      const { createClient } = await import('@/lib/supabase/server');
+      const supabase = await createClient();
+      
+      // Fetch user role directly to save redundant token verification requests
       const { data: profile } = await supabase
         .from('users')
         .select('role')
         .eq('id', user.id)
         .maybeSingle();
-      if (profile?.role === 'admin') {
-        redirectUrl = '/admin/dashboard?login=success';
+
+      if (!profile) {
+        // Fallback: only sync if the public.users record is missing (usually trigger does it)
+        await AuthService.syncUser(user);
+      } else if (profile.role) {
+        userRole = profile.role;
       }
     }
-  } catch (err) {
-    console.error('Error fetching user role on redirect:', err);
+  } catch (err: any) {
+    return { error: err.message || 'An unexpected error occurred during login.' };
   }
+
+  const redirectUrl = userRole === 'admin' 
+    ? '/admin/dashboard?login=success' 
+    : '/dashboard?login=success';
 
   redirect(redirectUrl);
 }

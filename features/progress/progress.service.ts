@@ -172,7 +172,8 @@ export const ProgressService = {
   },
 
   /**
-   * Aggregates completion averages for each month/week module across the cohort.
+   * Aggregates completion averages for each month/week module across the cohort,
+   * as well as individual completion rates per user.
    * Optimized: Uses bulk queries and Map lookups instead of inner loops.
    */
   async getGroupMetrics(): Promise<GroupProgressMetric[]> {
@@ -198,48 +199,72 @@ export const ProgressService = {
       weekTasksCountMap.set(key, (weekTasksCountMap.get(key) || 0) + 1);
     });
 
-    // Get all completed progress records (1 query)
+    // Get all active member cohort users (1 query)
+    const { data: users, error: userError } = await supabase
+      .from('users')
+      .select('id, name, email')
+      .eq('role', 'member')
+      .order('created_at', { ascending: true });
+
+    if (userError) {
+      throw new Error(`Database error fetching users: ${userError.message}`);
+    }
+
+    const cohortUsers = users || [];
+
+    // Get all completed progress records for all users (1 query)
     const { data: progress, error: progressError } = await supabase
       .from('progress')
-      .select('task_id')
+      .select('user_id, task_id')
       .eq('completed', true);
 
     if (progressError) {
       throw new Error(`Database error fetching completed progress records: ${progressError.message}`);
     }
 
-    // Map "month-week" key -> count of total completed tasks
+    // Map "userId-month-week" key -> count of total completed tasks by this user
+    const userWeekCompletedMap = new Map<string, number>();
+    // Map "month-week" key -> count of total completed tasks by all users
     const weekCompletedMap = new Map<string, number>();
+
     (progress || []).forEach(p => {
       const key = taskToWeekMap.get(p.task_id);
       if (key) {
+        // Increment global week count
         weekCompletedMap.set(key, (weekCompletedMap.get(key) || 0) + 1);
+        
+        // Increment user-specific week count
+        const userWeekKey = `${p.user_id}-${key}`;
+        userWeekCompletedMap.set(userWeekKey, (userWeekCompletedMap.get(userWeekKey) || 0) + 1);
       }
     });
 
-    // Get count of cohort members (excluding admins)
-    const { count: userCount, error: userCountError } = await supabase
-      .from('users')
-      .select('*', { count: 'exact', head: true })
-      .eq('role', 'member');
-
-    if (userCountError) {
-      throw new Error(`Database error counting users: ${userCountError.message}`);
-    }
-
-    const totalUsers = userCount || 1;
+    const totalUsers = cohortUsers.length || 1;
 
     const metrics: GroupProgressMetric[] = [];
     weekTasksCountMap.forEach((taskCount, key) => {
       const [month, week] = key.split('-');
       const completedForWeek = weekCompletedMap.get(key) || 0;
       const totalPossible = taskCount * totalUsers;
-      const rate = totalPossible > 0 ? Math.round((completedForWeek / totalPossible) * 100) : 0;
+      const avgRate = totalPossible > 0 ? Math.round((completedForWeek / totalPossible) * 100) : 0;
+
+      // Calculate rates per user for this week
+      const userRates = cohortUsers.map(u => {
+        const userWeekKey = `${u.id}-${key}`;
+        const completed = userWeekCompletedMap.get(userWeekKey) || 0;
+        const rate = taskCount > 0 ? Math.round((completed / taskCount) * 100) : 0;
+        return {
+          userId: u.id,
+          userName: u.name || u.email.split('@')[0],
+          completionRate: rate
+        };
+      });
 
       metrics.push({
         month: `month-${month}`,
         week: `week-${week}`,
-        averageCompletionRate: rate
+        averageCompletionRate: avgRate,
+        userRates
       });
     });
 

@@ -29,8 +29,9 @@ export function useProgress(initialProgressMap?: ProgressMap) {
         });
       }
       setProgressMap(map);
-    } catch (err: any) {
-      toast.error(err.message || 'An error occurred while fetching progress.', 'Fetch Failed');
+    } catch (err) {
+      const error = err as Error;
+      toast.error(error.message || 'An error occurred while fetching progress.', 'Fetch Failed');
     } finally {
       setLoading(false);
     }
@@ -39,6 +40,7 @@ export function useProgress(initialProgressMap?: ProgressMap) {
   // Fetch progress on load if no initial map was provided
   useEffect(() => {
     if (!initialProgressMap) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       getProgress();
     }
   }, [initialProgressMap, getProgress]);
@@ -89,13 +91,14 @@ export function useProgress(initialProgressMap?: ProgressMap) {
       } else {
         throw new Error('API did not return a valid progress record.');
       }
-    } catch (err: any) {
+    } catch (err) {
+      const error = err as Error;
       // Rollback optimistic update
       setProgressMap((prev) => ({
         ...prev,
         [taskId]: previousValue,
       }));
-      toast.error(err.message || 'An error occurred during task toggle.', 'Update Failed');
+      toast.error(error.message || 'An error occurred during task toggle.', 'Update Failed');
     } finally {
       pendingToggles.current.delete(taskId);
     }

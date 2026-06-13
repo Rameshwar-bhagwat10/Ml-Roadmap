@@ -70,35 +70,31 @@ export const RoadmapService = {
   async getMilestones(userId?: string): Promise<MilestoneGroup[]> {
     const supabase = await createClient();
 
-    // Fetch month subject titles
-    const { data: monthsData, error: monthsError } = await supabase
-      .from('roadmap_months')
-      .select('*')
-      .order('month', { ascending: true });
+    // Fetch months title, tasks, and progress concurrently
+    const [monthsRes, tasksRes, progressRes] = await Promise.all([
+      supabase.from('roadmap_months').select('*').order('month', { ascending: true }),
+      supabase.from('roadmap_tasks').select('*').order('month', { ascending: true }).order('week', { ascending: true }).order('day', { ascending: true }).order('task_order', { ascending: true }),
+      userId ? supabase.from('progress').select('task_id').eq('user_id', userId).eq('completed', true) : Promise.resolve({ data: null, error: null })
+    ]);
 
-    if (monthsError) {
-      throw new Error(`Database error fetching roadmap months: ${monthsError.message}`);
+    if (monthsRes.error) {
+      throw new Error(`Database error fetching roadmap months: ${monthsRes.error.message}`);
+    }
+    if (tasksRes.error) {
+      throw new Error(`Database error fetching roadmap tasks: ${tasksRes.error.message}`);
     }
 
     const monthsTitleMap = new Map<number, string>();
-    (monthsData || []).forEach((m) => {
+    (monthsRes.data || []).forEach((m) => {
       monthsTitleMap.set(m.month, m.title);
     });
 
-    const tasks = await this.getAllTasks();
+    const tasks = (tasksRes.data || []) as Task[];
 
     // Fetch user progress if userId is provided
     const completedTasksSet = new Set<string>();
-    if (userId) {
-      const { data: progressData } = await supabase
-        .from('progress')
-        .select('task_id')
-        .eq('user_id', userId)
-        .eq('completed', true);
-
-      if (progressData) {
-        progressData.forEach((p) => completedTasksSet.add(p.task_id));
-      }
+    if (userId && progressRes.data) {
+      progressRes.data.forEach((p) => completedTasksSet.add(p.task_id));
     }
 
     // Group tasks by month, then by week, tracking total and completed counts
@@ -164,51 +160,28 @@ export const RoadmapService = {
 
     const supabase = await createClient();
 
-    // Fetch month subject title
-    const { data: monthData } = await supabase
-      .from('roadmap_months')
-      .select('title')
-      .eq('month', month)
-      .maybeSingle();
+    // Fetch all details concurrently
+    const [monthRes, weekRes, tasksRes, progressRes] = await Promise.all([
+      supabase.from('roadmap_months').select('title').eq('month', month).maybeSingle(),
+      supabase.from('roadmap_weeks').select('*').eq('month', month).eq('week', week).maybeSingle(),
+      supabase.from('roadmap_tasks').select('*').eq('month', month).eq('week', week).order('day', { ascending: true }).order('task_order', { ascending: true }),
+      userId ? supabase.from('progress').select('task_id').eq('user_id', userId).eq('completed', true) : Promise.resolve({ data: null, error: null })
+    ]);
 
-    const monthTitle = monthData?.title || `Month ${month}`;
-
-    // Fetch week metadata (topics, tools, daily_practice, project, tip, difficulty, resources)
-    const { data: weekData } = await supabase
-      .from('roadmap_weeks')
-      .select('*')
-      .eq('month', month)
-      .eq('week', week)
-      .maybeSingle();
-
-    // Fetch tasks
-    const { data: tasks, error } = await supabase
-      .from('roadmap_tasks')
-      .select('*')
-      .eq('month', month)
-      .eq('week', week)
-      .order('day', { ascending: true })
-      .order('task_order', { ascending: true });
-
-    if (error) {
-      throw new Error(`Database error fetching details: ${error.message}`);
+    if (tasksRes.error) {
+      throw new Error(`Database error fetching details: ${tasksRes.error.message}`);
     }
 
-    const taskList = tasks || [];
+    const monthTitle = monthRes.data?.title || `Month ${month}`;
+    const weekData = weekRes.data;
+    const taskList = tasksRes.data || [];
+    
     if (taskList.length === 0 && !weekData) return null;
 
     // Fetch user progress if userId is provided
     const completedTasksSet = new Set<string>();
-    if (userId) {
-      const { data: progressData } = await supabase
-        .from('progress')
-        .select('task_id')
-        .eq('user_id', userId)
-        .eq('completed', true);
-
-      if (progressData) {
-        progressData.forEach((p) => completedTasksSet.add(p.task_id));
-      }
+    if (userId && progressRes.data) {
+      progressRes.data.forEach((p) => completedTasksSet.add(p.task_id));
     }
 
     const typedWeekData = weekData as WeekMetadata | null;

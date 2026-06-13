@@ -1,13 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { ProgressBar } from '@/components/progress/progress-bar';
-import { ProgressService } from '@/features/progress/progress.service';
+import { Metadata } from 'next';
 import { RoadmapService } from '@/features/roadmap/roadmap.service';
 import { UserService } from '@/features/users/user.service';
 import { createClient } from '@/lib/supabase/server';
+import { MilestoneGroup, MilestoneWeek } from '@/features/roadmap/roadmap.types';
 
 interface UserProgressPageProps {
   params: Promise<{
@@ -15,24 +13,70 @@ interface UserProgressPageProps {
   }>;
 }
 
+export async function generateMetadata({ params }: UserProgressPageProps): Promise<Metadata> {
+  const { userId } = await params;
+  const user = await UserService.getUserById(userId);
+  const name = user?.name || user?.email || 'Student';
+  return {
+    title: `${name}'s Learning Progress | DevRoadmap`,
+    description: `Track completed milestones, current focus area, and detailed learning checklist standing for cohort member ${name}.`,
+  };
+}
+
 export default async function UserProgressPage({ params }: UserProgressPageProps) {
   const { userId } = await params;
-  
-  // Fetch user profile
-  const user = await UserService.getUserById(userId);
+
+  const supabase = await createClient();
+
+  // Run all database calls concurrently in 1 parallel batch!
+  const [user, sessionUserResult, milestones] = await Promise.all([
+    UserService.getUserById(userId),
+    supabase.auth.getUser(),
+    RoadmapService.getMilestones(userId)
+  ]);
+
   if (!user) {
     notFound();
   }
 
-  const supabase = await createClient();
-  const { data: { user: sessionUser } } = await supabase.auth.getUser();
+  const sessionUser = sessionUserResult.data?.user;
   const isOwnProfile = sessionUser?.id === userId;
 
-  // Fetch student detailed completion & milestones breakdown
-  const completion = await ProgressService.getUserCompletion(userId);
-  const milestones = await RoadmapService.getMilestones(userId);
-  const modulesBreakdown = await ProgressService.getUserDetailedBreakdown(userId);
-  
+  // Calculate detailed completion & milestones breakdown in-memory synchronously
+  let totalTasks = 0;
+  let completedTasks = 0;
+  milestones.forEach(m => {
+    m.weeks.forEach(w => {
+      totalTasks += w.tasksCount;
+      completedTasks += w.completedTasksCount;
+    });
+  });
+  const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+  const modulesBreakdown: { title: string; status: 'Complete' | 'In Progress' | 'Not Started'; statusColor: string }[] = [];
+  milestones.forEach((m: MilestoneGroup) => {
+    const monthTitle = m.month.split(': ')[1] || m.month;
+    m.weeks.forEach((w: MilestoneWeek) => {
+      let status: 'Complete' | 'In Progress' | 'Not Started' = 'Not Started';
+      let statusColor = 'var(--text-muted)';
+
+      if (w.completed) {
+        status = 'Complete';
+        statusColor = 'var(--success)';
+      } else if (w.completedTasksCount > 0) {
+        status = 'In Progress';
+        statusColor = 'var(--warning)';
+      }
+
+      const title = `${monthTitle} - Week ${w.week.split('-')[1]}`;
+      modulesBreakdown.push({
+        title,
+        status,
+        statusColor
+      });
+    });
+  });
+
   const currentFocusModule = modulesBreakdown.find(m => m.status === 'In Progress')
     || modulesBreakdown.find(m => m.status === 'Not Started')
     || { title: 'Curriculum Completed!' };
@@ -42,9 +86,9 @@ export default async function UserProgressPage({ params }: UserProgressPageProps
     userId: user.id,
     email: user.email,
     role: user.role,
-    completionRate: completion.percentage,
-    completedMilestones: completion.completedTasks,
-    totalMilestones: completion.totalTasks,
+    completionRate,
+    completedMilestones: completedTasks,
+    totalMilestones: totalTasks,
   };
 
   // Determine study phase
@@ -96,7 +140,7 @@ export default async function UserProgressPage({ params }: UserProgressPageProps
           <div className="rounded-[20px] p-4.5 bg-gradient-to-r from-indigo-50/80 via-white to-indigo-50/30 border border-indigo-100/40 text-indigo-850 text-[12px] font-bold flex items-start sm:items-center gap-3 shadow-[0_4px_20px_rgba(99,102,241,0.02)] animate-pulse">
             <span className="text-base flex-shrink-0">🔒</span>
             <span className="leading-relaxed">
-              You are inspecting another member's progress. Read-only timeline details are presented.
+              You are inspecting another member&apos;s progress. Read-only timeline details are presented.
             </span>
           </div>
         )}
@@ -227,7 +271,7 @@ export default async function UserProgressPage({ params }: UserProgressPageProps
 
                 {/* Weeks Grid Checklist */}
                 <div className="space-y-3 z-10 relative pl-4">
-                  {milestone.weeks.map((w, wIdx) => {
+                  {milestone.weeks.map((w) => {
                     const weekNum = parseInt(w.week.replace(/\D/g, ''), 10) || 1;
                     
                     // Determine Status badge

@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { headers } from 'next/headers';
+import { Metadata } from 'next';
 import { WeekHeader } from '@/components/roadmap/WeekHeader';
 import { WeekPracticeCurriculum } from '@/components/roadmap/WeekPracticeCurriculum';
 import { RoadmapService } from '@/features/roadmap/roadmap.service';
@@ -14,25 +14,18 @@ interface PageProps {
   }>;
 }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { month, week } = await params;
+  return {
+    title: `Month ${month} Week ${week} Curriculum | DevRoadmap`,
+    description: `Detailed schedule, checklists, and project targets for Month ${month} Week ${week} of the AI developer learning roadmap.`,
+  };
+}
+
 export default async function WeekPage({ params }: PageProps) {
   const { month: monthStr, week: weekStr } = await params;
   const month = parseInt(monthStr, 10);
   const week = parseInt(weekStr, 10);
-
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const initialProgressMap: Record<string, boolean> = {};
-
-  if (user) {
-    try {
-      const progressList = await ProgressService.getUserProgress(user.id);
-      progressList.forEach((p) => {
-        initialProgressMap[p.task_id] = p.completed;
-      });
-    } catch (e) {
-      console.error('Failed to load user progress:', e);
-    }
-  }
 
   if (isNaN(month) || isNaN(week) || month <= 0 || week <= 0) {
     return (
@@ -47,78 +40,71 @@ export default async function WeekPage({ params }: PageProps) {
     );
   }
 
-  // Fetch the week tasks and metadata from our internal API endpoint
-  let data: any = null;
-  let errorMsg: string | null = null;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  try {
-    const headersList = await headers();
-    const host = headersList.get('host') || 'localhost:3000';
-    const protocol = host.includes('localhost') || host.includes('127.0.0.1') ? 'http' : 'https';
+  // Fetch all progress, week metadata, tasks, and milestones concurrently
+  const [progressList, weekMetadataRes, groupedTasks, milestones] = await Promise.all([
+    user ? ProgressService.getUserProgress(user.id) : Promise.resolve([]),
+    supabase
+      .from('roadmap_weeks')
+      .select('topics, tools, project, tip')
+      .eq('month', month)
+      .eq('week', week)
+      .maybeSingle(),
+    RoadmapService.getTasksByWeek(month, week),
+    RoadmapService.getMilestones(user?.id)
+  ]);
 
-    const res = await fetch(`${protocol}://${host}/api/tasks?month=${month}&week=${week}`, {
-      headers: {
-        cookie: headersList.get('cookie') || '',
-      },
-      next: { revalidate: 0 } // Disable caching to fetch live data
+  const initialProgressMap: Record<string, boolean> = {};
+  if (user) {
+    progressList.forEach((p) => {
+      initialProgressMap[p.task_id] = p.completed;
     });
-
-    if (!res.ok) {
-      if (res.status === 404) {
-        data = null;
-      } else {
-        errorMsg = `API returned error status: ${res.status}`;
-      }
-    } else {
-      data = await res.json();
-    }
-  } catch (err: any) {
-    errorMsg = err.message || 'Failed to fetch tasks';
   }
+
+  const weekData = weekMetadataRes.data;
+  const days = groupedTasks.map(g => ({
+    day: g.day,
+    tasks: g.tasks.map(t => ({
+      id: t.id,
+      title: t.title
+    }))
+  }));
+
+  // Format data payload matching the expected payload structure
+  const data = {
+    month,
+    week,
+    topics: weekData?.topics || [],
+    tools: weekData?.tools || [],
+    project: weekData?.project || '',
+    tip: weekData?.tip || '',
+    days
+  };
 
   // Determine dynamic Previous and Next week routes + sequential unlocking
   let prevWeek: { month: number; week: number } | null = null;
   let nextWeek: { month: number; week: number } | null = null;
   let isUnlocked = true;
 
-  try {
-    const milestones = await RoadmapService.getMilestones(user?.id);
-    const allWeeks: { month: number; week: number; completed: boolean }[] = [];
-    milestones.forEach(m => {
-      const mNum = parseInt(m.month.split(':')[0].replace(/\D/g, ''), 10);
-      m.weeks.forEach(w => {
-        const wNum = parseInt(w.week.replace(/\D/g, ''), 10);
-        allWeeks.push({ month: mNum, week: wNum, completed: w.completed });
-      });
+  const allWeeks: { month: number; week: number; completed: boolean }[] = [];
+  milestones.forEach(m => {
+    const mNum = parseInt(m.month.split(':')[0].replace(/\D/g, ''), 10);
+    m.weeks.forEach(w => {
+      const wNum = parseInt(w.week.replace(/\D/g, ''), 10);
+      allWeeks.push({ month: mNum, week: wNum, completed: w.completed });
     });
+  });
 
-    const currentIndex = allWeeks.findIndex(item => item.month === month && item.week === week);
-    if (currentIndex !== -1) {
-      prevWeek = currentIndex > 0 ? allWeeks[currentIndex - 1] : null;
-      nextWeek = currentIndex < allWeeks.length - 1 ? allWeeks[currentIndex + 1] : null;
-      
-      // Sequential Unlock Rule: week index 0 is always unlocked, 
-      // other weeks are unlocked only if the preceding week is fully completed.
-      isUnlocked = currentIndex === 0 || allWeeks[currentIndex - 1].completed;
-    }
-  } catch (e) {
-    console.error('Error resolving week navigation routes and locks:', e);
+  const currentIndex = allWeeks.findIndex(item => item.month === month && item.week === week);
+  if (currentIndex !== -1) {
+    prevWeek = currentIndex > 0 ? allWeeks[currentIndex - 1] : null;
+    nextWeek = currentIndex < allWeeks.length - 1 ? allWeeks[currentIndex + 1] : null;
+    isUnlocked = currentIndex === 0 || allWeeks[currentIndex - 1].completed;
   }
 
-  if (errorMsg) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-6 rounded-2xl" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)' }}>
-        <span className="text-3xl">❌</span>
-        <h2 className="text-xl font-bold mt-4" style={{ color: 'var(--text-primary)' }}>Something went wrong</h2>
-        <p className="text-sm mt-2" style={{ color: 'var(--danger)' }}>{errorMsg}</p>
-        <Link href="/roadmap" className="mt-6 px-4 py-2 text-sm font-medium rounded-lg transition-colors" style={{ background: 'var(--bg-inset)', color: 'var(--text-primary)', border: '1px solid var(--border-color)' }}>
-          Back to Roadmap
-        </Link>
-      </div>
-    );
-  }
-
-  if (!data || !data.days || data.days.length === 0) {
+  if (data.days.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-6 rounded-2xl" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-color)' }}>
         <span className="text-3xl">📭</span>
@@ -206,7 +192,7 @@ export default async function WeekPage({ params }: PageProps) {
           <div className="rounded-[20px] p-4.5 bg-gradient-to-r from-amber-50/80 via-white to-amber-50/30 border border-amber-200/60 text-amber-800 text-[12px] font-bold flex items-start sm:items-center gap-3 shadow-[0_4px_20px_rgba(245,158,11,0.03)] animate-pulse">
             <span className="text-base flex-shrink-0">🔒</span>
             <span className="leading-relaxed">
-              Locked: Complete previous work to unlock this week's checklist. Currently, you can only see the roadmap tasks but cannot mark them.
+              Locked: Complete previous work to unlock this week&apos;s checklist. Currently, you can only see the roadmap tasks but cannot mark them.
             </span>
           </div>
         )}

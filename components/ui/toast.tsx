@@ -78,7 +78,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ toast }}>
       {children}
       {/* Toast Portal Container at top right */}
-      <div className="fixed top-6 right-6 z-50 flex flex-col gap-3.5 pointer-events-none w-full max-w-[380px]">
+      <div className="fixed top-6 right-6 z-[9999] flex flex-col gap-3.5 pointer-events-none w-full max-w-[380px]">
         {toasts.map((t) => (
           <ToastCard key={t.id} toast={t} onClose={() => removeToast(t.id)} />
         ))}
@@ -92,6 +92,7 @@ function ToastCard({ toast, onClose }: { toast: Toast; onClose: () => void }) {
 
   useEffect(() => {
     if (toast.isExiting) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setAnimationClass('animate-toast-slide-out');
     }
   }, [toast.isExiting]);

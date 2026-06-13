@@ -1,9 +1,15 @@
 import React from 'react';
+import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { MemberNotificationsList } from '@/components/notifications/member-notifications-list';
 
 export const revalidate = 0; // Disable static rendering
+
+export const metadata: Metadata = {
+  title: 'Notifications Hub | DevRoadmap',
+  description: 'Stay updated with milestone releases, schedule shifts, and personalized cohort notices.',
+};
 
 export default async function MemberNotificationsPage() {
   const supabase = await createClient();

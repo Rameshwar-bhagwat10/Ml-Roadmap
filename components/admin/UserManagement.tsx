@@ -32,6 +32,7 @@ export function UserManagement({ users }: UserManagementProps) {
   const toast = useToast();
 
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteConfirmUser, setDeleteConfirmUser] = useState<{ id: string; name: string } | null>(null);
 
   const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -67,11 +68,11 @@ export function UserManagement({ users }: UserManagementProps) {
     }
   };
 
-  const handleDeleteUser = async (userId: string, userName: string) => {
-    if (!confirm(`Are you absolutely sure you want to delete user "${userName}"? This will erase all their progress logs permanently.`)) {
-      return;
-    }
+  const handleDeleteUserClick = (userId: string, userName: string) => {
+    setDeleteConfirmUser({ id: userId, name: userName });
+  };
 
+  const executeDeleteUser = async (userId: string, userName: string) => {
     setDeletingId(userId);
 
     try {
@@ -261,7 +262,7 @@ export function UserManagement({ users }: UserManagementProps) {
                   </td>
                   <td className="px-5 py-4 text-right">
                     <Button
-                      onClick={() => handleDeleteUser(user.userId, user.userName)}
+                      onClick={() => handleDeleteUserClick(user.userId, user.userName)}
                       disabled={deletingId === user.userId}
                       variant="danger"
                       size="sm"
@@ -283,6 +284,48 @@ export function UserManagement({ users }: UserManagementProps) {
           </table>
         </div>
       </Card>
+
+      {/* Custom User Deletion Confirmation Modal */}
+      {deleteConfirmUser && (
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[999] flex items-center justify-center p-4 animate-fade-in">
+          <div 
+            className="bg-white border border-slate-200/50 rounded-[24px] p-6 max-w-sm w-full shadow-[0_20px_50px_rgba(0,0,0,0.12)] flex flex-col items-center text-center space-y-4 animate-scale-up"
+            style={{ fontFamily: "'Outfit', sans-serif" }}
+          >
+            <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center text-red-500 text-lg">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-base font-black text-slate-800">Delete Cohort Member</h3>
+              <p className="text-xs text-slate-400 font-semibold leading-relaxed">
+                Are you absolutely sure you want to delete user <strong className="text-slate-700">"{deleteConfirmUser.name}"</strong>? This will erase all their progress logs permanently.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 w-full pt-2">
+              <button
+                type="button"
+                onClick={() => setDeleteConfirmUser(null)}
+                className="flex-1 py-2.5 rounded-full text-xs font-bold border border-slate-200 bg-white hover:bg-slate-50 text-slate-650 transition-all select-none cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  const targetUser = deleteConfirmUser;
+                  setDeleteConfirmUser(null);
+                  await executeDeleteUser(targetUser.id, targetUser.name);
+                }}
+                className="flex-1 py-2.5 rounded-full text-xs font-bold border-0 bg-red-600 hover:bg-red-700 text-white shadow-md shadow-red-500/10 transition-all select-none cursor-pointer"
+              >
+                Delete User
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

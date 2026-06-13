@@ -1,31 +1,41 @@
 import React from 'react';
+import { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { ProgressService } from '@/features/progress/progress.service';
 import { RoadmapService } from '@/features/roadmap/roadmap.service';
 import { CohortMetricCards } from '@/components/progress/metric-cards';
 import { CohortProgressionChart } from '@/components/progress/progression-chart';
 import { LeaderboardStanding } from '@/components/progress/leaderboard-standing';
+import { MilestoneGroup, MilestoneWeek } from '@/features/roadmap/roadmap.types';
+import { UserDetailedModuleProgress } from '@/features/progress/progress.types';
+
+export const metadata: Metadata = {
+  title: 'Cohort Progress & Leaderboard | DevRoadmap',
+  description: 'Track coding study velocity, curriculum milestones, and student rankings across the developer learning cohort.',
+};
 
 export default async function ProgressPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  // Determine user role
-  const { data: profile } = user ? await supabase
-    .from('users')
-    .select('role')
-    .eq('id', user.id)
-    .maybeSingle() : { data: null };
-  const isAdmin = profile?.role === 'admin';
+  // Run all queries concurrently!
+  const [profileRes, groupProgress, metrics, milestones] = await Promise.all([
+    user
+      ? supabase.from('users').select('role').eq('id', user.id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    ProgressService.getGroupProgress(),
+    ProgressService.getGroupMetrics(),
+    user
+      ? RoadmapService.getMilestones(user.id)
+      : Promise.resolve([])
+  ]);
 
-  // Load cohort list and analytics
-  const groupProgress = await ProgressService.getGroupProgress();
-  const metrics = await ProgressService.getGroupMetrics();
+  const isAdmin = profileRes.data?.role === 'admin';
 
   // Load personal metrics if logged in and not admin
   let ownCompletion = null;
-  let ownDetailedBreakdown: any[] = [];
-  let currentFocusModule: any = null;
+  let ownDetailedBreakdown: UserDetailedModuleProgress[] = [];
+  let currentFocusModule: UserDetailedModuleProgress | { title: string } | null = null;
   let myRank: number | null = null;
   let activeFocusLink = '/roadmap';
 
@@ -35,9 +45,45 @@ export default async function ProgressPage() {
 
   if (user && !isAdmin) {
     try {
-      ownCompletion = await ProgressService.getUserCompletion(user.id);
-      ownDetailedBreakdown = await ProgressService.getUserDetailedBreakdown(user.id);
-      
+      // 1. Calculate own completion stats from milestones
+      let ownTotal = 0;
+      let ownCompleted = 0;
+      milestones.forEach(m => {
+        m.weeks.forEach(w => {
+          ownTotal += w.tasksCount;
+          ownCompleted += w.completedTasksCount;
+        });
+      });
+      const ownPercentage = ownTotal > 0 ? Math.round((ownCompleted / ownTotal) * 100) : 0;
+      ownCompletion = {
+        completedTasks: ownCompleted,
+        totalTasks: ownTotal,
+        percentage: ownPercentage
+      };
+
+      // 2. Calculate detailed breakdown from milestones
+      ownDetailedBreakdown = [];
+      milestones.forEach((m: MilestoneGroup) => {
+        const monthTitle = m.month.split(': ')[1] || m.month;
+        m.weeks.forEach((w: MilestoneWeek) => {
+          let status: 'Complete' | 'In Progress' | 'Not Started' = 'Not Started';
+          let statusColor = 'var(--text-muted)';
+          if (w.completed) {
+            status = 'Complete';
+            statusColor = 'var(--success)';
+          } else if (w.completedTasksCount > 0) {
+            status = 'In Progress';
+            statusColor = 'var(--warning)';
+          }
+          const title = `${monthTitle} - Week ${w.week.split('-')[1]}`;
+          ownDetailedBreakdown.push({
+            title,
+            status,
+            statusColor
+          });
+        });
+      });
+
       currentFocusModule = ownDetailedBreakdown.find(m => m.status === 'In Progress')
         || ownDetailedBreakdown.find(m => m.status === 'Not Started')
         || { title: 'Curriculum Completed!' };
@@ -49,7 +95,6 @@ export default async function ProgressPage() {
       }
 
       // Resolve first uncompleted roadmap week
-      const milestones = await RoadmapService.getMilestones(user.id);
       let foundActive = false;
       for (const milestone of milestones) {
         const mNum = parseInt(milestone.month.split(':')[0].replace(/\D/g, ''), 10);
@@ -116,6 +161,7 @@ export default async function ProgressPage() {
         myRank={myRank}
         activeFocusLink={activeFocusLink}
         topPerformer={topPerformer}
+        activeMembers={groupProgress.filter(u => u.completionRate > 0)}
       />
 
       {/* Charts & Analytics */}
